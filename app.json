@@ -1,5 +1,13 @@
 {
-  "pages": ["pages/home/index", "pages/message/index", "pages/my/index"],
+  "pages": [
+    "pages/home/index",
+    "pages/mannger/index",
+    "pages/disease/index",
+    "pages/my/index",
+    "pages/qa/index",
+    "pages/detail/index",
+    "pages/add/index"
+  ],
   "usingComponents": {
     "t-toast": "tdesign-miniprogram/toast/toast"
   },
@@ -7,42 +15,58 @@
     {
       "root": "pages/search",
       "name": "search",
-      "pages": ["index"]
+      "pages": [
+        "index"
+      ]
     },
     {
       "root": "pages/my/info-edit",
       "name": "edit",
-      "pages": ["index"]
-    },
-    {
-      "root": "pages/chat",
-      "name": "chat",
-      "pages": ["index"]
+      "pages": [
+        "index"
+      ]
     },
     {
       "root": "pages/login",
       "name": "login",
-      "pages": ["login"]
+      "pages": [
+        "login"
+      ]
     },
     {
       "root": "pages/loginCode",
       "name": "loginCode",
-      "pages": ["loginCode"]
+      "pages": [
+        "loginCode"
+      ]
     },
     {
       "root": "pages/dataCenter",
       "name": "dataCenter",
-      "pages": ["index"]
+      "pages": [
+        "index"
+      ]
     },
     {
       "root": "pages/setting",
       "name": "setting",
-      "pages": ["index"]
+      "pages": [
+        "index"
+      ]
     },
     {
       "root": "pages/release",
       "name": "release",
-      "pages": ["index"]
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "packageAdmin",
+      "name": "adminSubPkg",
+      "pages": [
+        "pages/chartDetail/index" 
+      ]
     }
   ],
   "window": {
@@ -59,8 +83,16 @@
         "text": "首页"
       },
       {
-        "pagePath": "pages/message/index",
-        "text": "消息"
+        "pagePath": "pages/qa/index",
+        "text": "AI问答"
+      },
+      {
+        "pagePath": "pages/disease/index",
+        "text": "病害识别"
+      },
+      {
+        "pagePath": "pages/mannger/index",
+        "text": "管理"
       },
       {
         "pagePath": "pages/my/index",
@@ -71,5 +103,6 @@
   "resolveAlias": {
     "~/*": "/*"
   },
-  "sitemapLocation": "sitemap.json"
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
 }

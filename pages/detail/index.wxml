@@ -1,0 +1,14 @@
+<view class="container">
+  <image class="header-img" src="{{detailData.image}}" mode="aspectFill"></image>
+  <view class="content-box">
+    <view class="title">{{detailData.title}}</view>
+    <view class="tags">
+      <text class="tag tag-blue">{{detailData.tag1}}</text>
+      <text class="tag tag-green">{{detailData.tag2}}</text>
+    </view>
+    <view class="divider"></view>
+    <view class="desc">
+      <text user-select="true">{{detailData.content}}</text>
+    </view>
+  </view>
+</view>

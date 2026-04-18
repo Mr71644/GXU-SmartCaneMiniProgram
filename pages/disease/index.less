@@ -1,0 +1,220 @@
+.container {
+  padding: 30rpx;
+  padding-bottom: calc(160rpx + env(safe-area-inset-bottom)); 
+  
+  min-height: 100vh;
+  background-color: #f7f8fa;
+  box-sizing: border-box;
+}
+
+/* 上传区域样式 */
+.upload-section {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 250rpx;
+  background-color: #ffffff;
+  border-radius: 20rpx;
+  border: 2rpx dashed #d0d7de;
+  margin-top: 0rpx;
+
+  .upload-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    .upload-icon {
+      font-size: 100rpx;
+      color: #bbbfc4;
+      font-weight: 300;
+      margin-bottom: 20rpx;
+    }
+
+    .upload-tips {
+      font-size: 28rpx;
+      color: #666;
+    }
+  }
+}
+
+/* 结果区域样式 */
+.result-section {
+  display: flex;
+  flex-direction: column;
+  gap: 30rpx;
+
+  .image-preview-box {
+    position: relative;
+    width: 100%;
+    height: 500rpx;
+    border-radius: 20rpx;
+    overflow: hidden;
+    box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+
+    .preview-img {
+      width: 100%;
+      height: 100%;
+    }
+
+    .re-upload-btn {
+      position: absolute;
+      bottom: 20rpx;
+      right: 20rpx;
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      padding: 10rpx 24rpx;
+      border-radius: 30rpx;
+      font-size: 24rpx;
+    }
+  }
+
+  .conclusion-card {
+    background: #ffffff;
+    border-radius: 20rpx;
+    padding: 30rpx;
+    box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20rpx;
+      padding-bottom: 20rpx;
+      border-bottom: 1rpx solid #eee;
+
+      .card-title {
+        font-size: 32rpx;
+        font-weight: bold;
+        color: #333;
+      }
+
+      .voice-btn {
+        display: flex;
+        align-items: center;
+        background-color: #e8f5e9; /* 浅绿色背景 */
+        color: #2e7d32; /* 深绿色文字 */
+        padding: 12rpx 24rpx;
+        border-radius: 30rpx;
+        font-size: 26rpx;
+        font-weight: 500;
+
+        &.playing {
+          opacity: 0.7;
+          background-color: #c8e6c9;
+        }
+      }
+    }
+
+    .card-content {
+      font-size: 28rpx;
+      color: #444;
+      line-height: 1.6;
+    }
+  }
+  
+  .loading-box {
+    text-align: center;
+    padding: 40rpx 0;
+    
+    .loading-text {
+      color: #2e7d32;
+      font-size: 28rpx;
+      font-weight: bold;
+    }
+  }
+}
+.container {
+  background-color: #f7f8fa;
+  min-height: 100vh;
+  padding-bottom: 160rpx;
+}
+
+.empty-state-wrapper {
+  padding: 30rpx;
+}
+
+/* 优化后的上传大按钮 */
+.upload-section {
+  background-color: #ffffff;
+  border-radius: 24rpx;
+  padding: 60rpx 0;
+  margin-bottom: 30rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.03);
+}
+
+.upload-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 3rpx dashed #b5e5ce;
+  background-color: #f4fbf7;
+  width: 85%;
+  margin: 0 auto;
+  padding: 50rpx 0;
+  border-radius: 16rpx;
+}
+
+.upload-tips {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #2ba471;
+  margin-top: 24rpx;
+}
+
+.upload-sub-tips {
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 12rpx;
+}
+
+/* 规范说明卡片 */
+.guide-card {
+  background-color: #ffffff;
+  border-radius: 24rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.03);
+}
+
+.guide-card .card-title {
+  display: flex;
+  align-items: center;
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 24rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  padding-bottom: 16rpx;
+}
+
+/* 标签云排版 */
+.tags-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+}
+
+/* 列表排版 */
+.tips-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.tip-item {
+  display: flex;
+  align-items: flex-start;
+}
+
+.tip-item t-icon {
+  flex-shrink: 0;
+  margin-top: 4rpx;
+  margin-right: 16rpx;
+}
+
+.tip-item text {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.6;
+}

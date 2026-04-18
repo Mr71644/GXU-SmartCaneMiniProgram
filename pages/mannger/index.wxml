@@ -1,0 +1,205 @@
+<view class="page-container">
+  <t-navbar title="西智蔗 - 农务管理" style="background-color: #f3f4f6;" />
+
+  <view class="dashboard-card">
+    <view class="dashboard-title">物联网中枢概况</view>
+    <view class="overview-flex">
+      <view class="overview-item">
+        <t-icon name="control-platform" size="64rpx" color="#2ba471" />
+        <text class="item-val">{{totalNodes}} 节点</text>
+        <text class="item-label">在线传感</text>
+      </view>
+      <view class="overview-item">
+        <t-icon name="desktop" size="64rpx" color="#0052d9" />
+        <text class="item-val">{{monitorList.length}} 台</text>
+        <text class="item-label">监控设备</text>
+      </view>
+      <view class="overview-item">
+        <t-icon name="error-circle" size="64rpx" color="#e34d59" />
+        <text class="item-val text-danger">{{statistics.alertCount}} 起</text>
+        <text class="item-label">异常预警</text>
+      </view>
+    </view>
+  </view>
+
+  <t-tabs defaultValue="0" bind:change="onTabChange" t-class="custom-tabs">
+    
+    <t-tab-panel label="环境检测" value="0">
+      <view class="list-container">
+        
+        <view class="device-picker-box">
+          <picker bindchange="onDeviceChange" value="{{selectedDeviceIndex}}" range="{{deviceOptions}}">
+            <view class="picker-inner">
+              <text class="picker-label">📡 当前环境：</text>
+              <text class="picker-value">{{deviceOptions[selectedDeviceIndex] || '正在加载...'}}</text>
+              <t-icon name="chevron-down" size="40rpx" color="#2ba471" />
+            </view>
+          </picker>
+        </view>
+
+        <wxs module="tools">
+          module.exports = {
+            getIcon: function(name) {
+              if (name.indexOf('温') !== -1) return '🌡️';
+              if (name.indexOf('湿') !== -1 || name.indexOf('水') !== -1 || name.indexOf('墒') !== -1) return '💧';
+              if (name.indexOf('光') !== -1 || name.indexOf('辐射') !== -1) return '☀️';
+              if (name.indexOf('风') !== -1) return '💨';
+              if (name.indexOf('CO2') !== -1 || name.indexOf('碳') !== -1) return '🌱';
+              if (name.indexOf('雨') !== -1) return '🌧️';
+              return '📊';
+            },
+            getValueClass: function(name, valStr) {
+              var val = parseFloat(valStr);
+              if (isNaN(val)) return 'text-normal';
+              if (name.indexOf('空气温度') !== -1) {
+                if (val < 15 || val > 38) return 'text-danger';
+                if (val < 20 || val > 35) return 'text-warning';
+                return 'text-normal';
+              }
+              if (name.indexOf('空气湿度') !== -1) {
+                if (val < 50 || val > 90) return 'text-danger';
+                if (val < 60 || val > 85) return 'text-warning';
+                return 'text-normal';
+              }
+              if (name.indexOf('土壤温度') !== -1 || name.indexOf('地温') !== -1) {
+                if (val < 15 || val > 35) return 'text-danger';
+                if (val < 20 || val > 32) return 'text-warning';
+                return 'text-normal';
+              }
+              if (name.indexOf('土壤水分') !== -1 || name.indexOf('土壤湿度') !== -1) {
+                if (val < 10 || val > 35) return 'text-danger';
+                if (val < 15 || val > 30) return 'text-warning';
+                return 'text-normal';
+              }
+              if (name.indexOf('辐射') !== -1) { 
+                if (val < 200) return 'text-danger';
+                if (val < 500) return 'text-warning';
+                return 'text-normal';
+              }
+              if (name.indexOf('CO2') !== -1 || name.indexOf('二氧化碳') !== -1) {
+                if (val < 300 || val > 1500) return 'text-danger';
+                if (val < 350 || val > 800) return 'text-warning';
+                return 'text-normal';
+              }
+              if (name.indexOf('风速') !== -1) {
+                if (val > 13.8) return 'text-danger';
+                if (val > 8.0) return 'text-warning';
+                return 'text-normal'; 
+              }
+              return 'text-normal';
+            }
+          }
+        </wxs>
+
+        <view class="environment-panel" wx:if="{{currentDeviceData}}">
+          <view class="panel-header">
+            <text class="title">{{currentDeviceData.name}}</text>
+            <view class="status-wrap">
+              <view class="live-dot"></view>
+              <t-tag theme="{{currentDeviceData.status === '正常' ? 'success' : 'danger'}}" variant="light">{{currentDeviceData.status}}</t-tag>
+            </view>
+          </view>
+          
+          <view class="sensor-grid">
+            <block wx:for="{{currentDeviceData.sensors}}" wx:key="name" wx:for-item="sensor">
+              <view class="sensor-card">
+                <view class="sensor-icon">{{tools.getIcon(sensor.name)}}</view>
+                <view class="sensor-info">
+                  <text class="sensor-name">{{sensor.name}}</text>
+                  <view class="sensor-value-box">
+                    <text class="sensor-value {{tools.getValueClass(sensor.name, sensor.value)}}">{{sensor.value}}</text>
+                    <text class="sensor-unit">{{sensor.unit}}</text>
+                  </view>
+                </view>
+              </view>
+            </block>
+            <view wx:if="{{currentDeviceData.sensors.length === 0}}" class="empty-hint">该设备暂无有效传感器数据</view>
+          </view>
+        </view>
+      </view>
+    </t-tab-panel>
+
+    <t-tab-panel label="监控管理" value="1">
+      <view class="list-container">
+        <block wx:for="{{monitorList}}" wx:key="id">
+          <view class="monitor-card">
+            <view class="monitor-video">
+              <image src="{{item.cover}}" class="video-cover" mode="aspectFill"></image>
+              <view class="play-btn">
+                <t-icon name="play-circle" size="72rpx" color="#ffffff" />
+              </view>
+              <view class="status-tag {{item.status === '在线' ? 'online' : 'offline'}}">
+                <view class="dot"></view>{{item.status}}
+              </view>
+            </view>
+            <view class="monitor-info">
+              <view class="monitor-name">{{item.name}}</view>
+              <view class="monitor-loc">
+                <t-icon name="location" size="30rpx" color="#999" style="margin-right: 8rpx;" />
+                {{item.location}}
+              </view>
+            </view>
+          </view>
+        </block>
+      </view>
+    </t-tab-panel>
+
+    <t-tab-panel label="统计信息" value="2">
+      <view class="list-container">
+        
+        <view class="chart-entrance" bindtap="goToChartDetail">
+          <view class="entrance-left">
+            <text class="entrance-title">📈 24小时高级分析报表</text>
+            <text class="entrance-sub">点击查看实时走势与动态折线图</text>
+          </view>
+          <t-icon name="chevron-right" size="48rpx" color="#1e7a52" />
+        </view>
+
+        <view class="stat-overview">
+          <view class="stat-box">
+            <text class="stat-title">7日均温</text>
+            <text class="stat-value">{{statistics.avgTemp}}<text class="stat-unit">℃</text></text>
+          </view>
+          <view class="stat-box">
+            <text class="stat-title">7日均湿</text>
+            <text class="stat-value">{{statistics.avgHumidity}}<text class="stat-unit">%</text></text>
+          </view>
+          <view class="stat-box">
+            <text class="stat-title">拦截预警</text>
+            <text class="stat-value text-danger">{{statistics.alertCount}}<text class="stat-unit">次</text></text>
+          </view>
+        </view>
+
+        <view class="chart-card">
+          <view class="chart-header">
+            <text class="chart-title">近7日温度趋势 (筛选同步)</text>
+            <text class="chart-subtitle">单位: ℃</text>
+          </view>
+
+          <view class="chart-filters" style="margin-bottom: 40rpx;">
+            <picker bindchange="onTempSensorChange" value="{{selectedTempIndex}}" range="{{availableTempSensors}}">
+              <view class="filter-tag temp-tag">
+                <text>🌡️ {{availableTempSensors[selectedTempIndex] || '暂无温度'}}</text>
+                <t-icon name="chevron-down" size="28rpx" style="margin-left: 6rpx;"/>
+              </view>
+            </picker>
+          </view>
+
+          <view class="bar-chart">
+            <block wx:for="{{statistics.trendData}}" wx:key="day">
+              <view class="bar-item">
+                <text class="bar-value">{{item.temp}}</text>
+                <view class="bar {{item.temp >= 30 ? 'bar-danger' : 'bar-normal'}}" style="height: {{item.temp * 4}}rpx;"></view>
+                <text class="bar-label">{{item.day}}</text>
+              </view>
+            </block>
+            <view wx:if="{{statistics.trendData.length === 0}}" style="width:100%; text-align:center; color:#999; font-size:24rpx; position:absolute; bottom:50rpx;">加载中或无数据...</view>
+          </view>
+        </view>
+
+      </view>
+    </t-tab-panel>
+
+  </t-tabs>
+  <view class="bottom-spacer"></view>
+</view>

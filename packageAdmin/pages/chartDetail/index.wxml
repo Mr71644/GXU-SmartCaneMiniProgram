@@ -1,0 +1,72 @@
+<view class="page-container">
+  
+  <t-navbar title="高级分析报表" left-arrow bind:go-back="onBack" style="background-color: #f3f4f6;" />
+
+  <view class="header-section">
+    <view class="title">24小时环境动态分析</view>
+    <view class="subtitle">历史时序走势与多维极值评估</view>
+  </view>
+
+  <view class="control-panel">
+    <view class="picker-group">
+      <text class="label">📡 数据源：</text>
+      <picker bindchange="onDeviceChange" value="{{selectedDeviceIndex}}" range="{{deviceOptions}}">
+        <view class="picker-value">{{deviceOptions[selectedDeviceIndex] || '正在加载...'}} <t-icon name="chevron-down" size="32rpx" color="#2ba471"/></view>
+      </picker>
+    </view>
+    
+    <view class="chart-filters">
+      <picker bindchange="onTempSensorChange" value="{{selectedTempIndex}}" range="{{availableTempSensors}}">
+        <view class="filter-tag temp-tag">
+          <text>🌡️ {{availableTempSensors[selectedTempIndex] || '暂无温度'}}</text>
+          <t-icon name="chevron-down" size="28rpx" style="margin-left: 6rpx;"/>
+        </view>
+      </picker>
+      <picker bindchange="onHumSensorChange" value="{{selectedHumIndex}}" range="{{availableHumSensors}}">
+        <view class="filter-tag hum-tag">
+          <text>💧 {{availableHumSensors[selectedHumIndex] || '暂无湿度'}}</text>
+          <t-icon name="chevron-down" size="28rpx" style="margin-left: 6rpx;"/>
+        </view>
+      </picker>
+    </view>
+  </view>
+
+  <view class="chart-card">
+    <view class="card-title">时序动态走势</view>
+    <view class="live-status">
+      <view class="live-dot"></view>
+      <text>实时同步中</text>
+    </view>
+    <view class="chart-canvas-wrapper line-wrapper">
+      <ec-canvas class="my-chart-canvas" id="mychart-dom-line" canvas-id="mychart-line" ec="{{ ecLine }}"></ec-canvas>
+    </view>
+  </view>
+
+  <view class="stats-grid">
+    <view class="stat-item">
+      <text class="stat-label">24h 最高温</text>
+      <text class="stat-val temp">{{stats.maxTemp}}°C</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-label">24h 最低温</text>
+      <text class="stat-val temp">{{stats.minTemp}}°C</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-label">24h 峰值湿度</text>
+      <text class="stat-val hum">{{stats.maxHum}}%</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-label">24h 谷值湿度</text>
+      <text class="stat-val hum">{{stats.minHum}}%</text>
+    </view>
+  </view>
+
+  <view class="chart-card">
+    <view class="card-title">环境稳定性评估分析</view>
+    <view class="chart-canvas-wrapper bar-wrapper">
+      <ec-canvas class="my-chart-canvas" id="mychart-dom-bar" canvas-id="mychart-bar" ec="{{ ecBar }}"></ec-canvas>
+    </view>
+  </view>
+  
+  <view style="height: 60rpx;"></view>
+</view>

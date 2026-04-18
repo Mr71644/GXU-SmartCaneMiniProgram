@@ -1,0 +1,180 @@
+page {
+  background-color: #f3f4f6; /* 浅灰色背景，让白色/绿色的气泡更明显 */
+  height: 100%;
+}
+
+.qa-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding-bottom: calc(260rpx + env(safe-area-inset-bottom)); 
+
+  box-sizing: border-box;
+}
+
+.chat-list {
+  flex: 1;
+  padding: 24rpx;
+  box-sizing: border-box;
+  padding-bottom: 200rpx;
+}
+
+.message-item {
+  display: flex;
+  margin-bottom: 32rpx;
+  align-items: flex-start;
+}
+
+.message-user {
+  flex-direction: row;
+  justify-content: flex-end; /* 用户消息靠右 */
+}
+
+.message-ai {
+  flex-direction: row;
+  justify-content: flex-start; /* AI消息靠左 */
+}
+
+.avatar {
+  margin: 0 16rpx;
+}
+
+.bubble {
+  max-width: 65%;
+  padding: 20rpx 24rpx;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+.bubble-ai {
+  background-color: #ffffff;
+  color: #333333;
+  border-top-left-radius: 4rpx; /* AI气泡左上角变尖 */
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.05);
+}
+
+.bubble-user {
+  background-color: #2ba471; /* 农业绿 */
+  color: #ffffff;
+  border-top-right-radius: 4rpx; /* 用户气泡右上角变尖 */
+  box-shadow: 0 2rpx 8rpx rgba(43,164,113,0.2);
+}
+
+/* 底部输入框 */
+.input-area {
+  position: fixed;
+  bottom: 100rpx;
+  left: 0;
+  width: 100%;
+  background-color: #ffffff;
+  display: flex;
+  align-items: flex-end; /* 👇 让按钮在输入框变高时，始终贴着底边 */
+  padding: 16rpx 24rpx;
+  box-sizing: border-box;
+  border-top: 1rpx solid #e7e7e7;
+  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
+}
+
+.input-wrapper {
+  flex: 1;
+  background-color: #f3f4f6;
+  border-radius: 32rpx;
+  padding: 16rpx 24rpx; /* 调整内边距适应多行文字 */
+  margin-right: 16rpx;
+  min-height: 70rpx;
+  max-height: 200rpx; /* 👇 限制最大高度，文字过多时会在框内滑动 */
+  box-sizing: border-box;
+}
+
+.chat-input {
+  font-size: 28rpx;
+  width: 100%;
+  line-height: 1.5;
+  margin: 0;
+  padding: 0;
+}
+
+.send-btn {
+  border-radius: 32rpx !important;
+  background-color: #2ba471 !important;
+  border: none !important;       /* 粗暴去除常规边框 */
+  box-shadow: none !important;   /* 去除可能存在的蓝色发光阴影 */
+  margin-bottom: 6rpx; 
+}
+.send-btn::after {
+  border: none !important;
+  display: none !important;
+}
+/* --- 侧边菜单样式 --- */
+.menu-content {
+  width: 65vw; /* 占据屏幕宽度的65% */
+  height: 100vh;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-header {
+  padding: 120rpx 32rpx 32rpx 32rpx; /* 顶部留出安全区距离 */
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.new-chat-btn {
+  background-color: #2ba471 !important;
+  border-radius: 16rpx !important;
+}
+
+.history-scroll {
+  flex: 1;
+  width: 100%;
+}
+
+/* 覆盖 cell 的默认样式让其更紧凑 */
+.t-cell {
+  padding: 24rpx 32rpx !important;
+}
+.t-cell__title {
+  font-size: 28rpx !important;
+  color: #333;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- AI 思考过程折叠样式 --- */
+.think-box {
+  background-color: #f7f8fa; /* 极浅的灰色背景 */
+  border-radius: 12rpx;
+  padding: 16rpx 20rpx;
+  margin-bottom: 16rpx;
+  border: 1rpx solid #eef0f2;
+}
+
+.think-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.think-title {
+  font-size: 24rpx;
+  color: #999999; /* 柔和的灰色文字 */
+}
+
+.think-content {
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx dashed #e5e5e5; /* 虚线分割线 */
+  font-size: 26rpx;
+  color: #666666;
+  line-height: 1.6;
+  word-break: break-all;
+}
+
+.main-text {
+  font-size: 28rpx;
+  color: #333333;
+  line-height: 1.6;
+}

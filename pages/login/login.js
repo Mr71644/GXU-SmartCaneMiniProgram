@@ -1,85 +1,112 @@
-import request from '~/api/request';
+import request from '../../api/request'; 
 
 Page({
   data: {
-    phoneNumber: '',
-    isPhoneNumber: false,
-    isCheck: false,
-    isSubmit: false,
-    isPasswordLogin: false,
-    passwordInfo: {
-      account: '',
+    isRegister: false,
+    captchaEnabled: true,
+    captchaImg: '',
+    username: '',
+    password: '',
+    confirmPassword: '',
+    code: '',
+    uuid: '',
+    // 控制密码显示/隐藏的状态变量
+    showPassword: false,
+    showConfirmPassword: false
+  },
+
+  onLoad() {
+    this.getCode(); 
+  },
+
+  // 返回上一页
+  goBack() {
+    wx.navigateBack({
+      fail: () => {
+        wx.switchTab({ url: '/pages/my/index' });
+      }
+    });
+  },
+
+  // 切换密码显示隐藏
+  togglePassword() {
+    this.setData({ showPassword: !this.data.showPassword });
+  },
+
+  toggleConfirmPassword() {
+    this.setData({ showConfirmPassword: !this.data.showConfirmPassword });
+  },
+
+  // 切换登录/注册模式
+  toggleMode() {
+    this.setData({ 
+      isRegister: !this.data.isRegister,
+      username: '',
       password: '',
-    },
-    radioValue: '',
+      confirmPassword: '',
+      code: '',
+      showPassword: false,
+      showConfirmPassword: false
+    });
+    this.getCode();
   },
 
-  /* 自定义功能函数 */
-  changeSubmit() {
-    if (this.data.isPasswordLogin) {
-      if (this.data.passwordInfo.account !== '' && this.data.passwordInfo.password !== '' && this.data.isCheck) {
-        this.setData({ isSubmit: true });
-      } else {
-        this.setData({ isSubmit: false });
-      }
-    } else if (this.data.isPhoneNumber && this.data.isCheck) {
-      this.setData({ isSubmit: true });
-    } else {
-      this.setData({ isSubmit: false });
+  // 拉取后端验证码
+  async getCode() {
+    try {
+      const res = await request('/captchaImage', 'GET', {}, { headers: { isToken: false } });
+      this.setData({
+        captchaEnabled: res.captchaEnabled === undefined ? true : res.captchaEnabled,
+        captchaImg: 'data:image/gif;base64,' + res.img,
+        uuid: res.uuid 
+      });
+    } catch (error) {
+      console.error('获取验证码失败', error);
     }
   },
 
-  // 手机号变更
-  onPhoneInput(e) {
-    const isPhoneNumber = /^[1][3,4,5,7,8,9][0-9]{9}$/.test(e.detail.value);
-    this.setData({
-      isPhoneNumber,
-      phoneNumber: e.detail.value,
-    });
-    this.changeSubmit();
-  },
+  // 提交表单
+  async handleSubmit() {
+    const { username, password, confirmPassword, code, uuid } = this.data;
 
-  // 用户协议选择变更
-  onCheckChange(e) {
-    const { value } = e.detail;
-    this.setData({
-      radioValue: value,
-      isCheck: value === 'agree',
-    });
-    this.changeSubmit();
-  },
-
-  onAccountChange(e) {
-    this.setData({ passwordInfo: { ...this.data.passwordInfo, account: e.detail.value } });
-    this.changeSubmit();
-  },
-
-  onPasswordChange(e) {
-    this.setData({ passwordInfo: { ...this.data.passwordInfo, password: e.detail.value } });
-    this.changeSubmit();
-  },
-
-  // 切换登录方式
-  changeLogin() {
-    this.setData({ isPasswordLogin: !this.data.isPasswordLogin, isSubmit: false });
-  },
-
-  async login() {
-    if (this.data.isPasswordLogin) {
-      const res = await request('/login/postPasswordLogin', 'post', { data: this.data.passwordInfo });
-      if (res.success) {
-        await wx.setStorageSync('access_token', res.data.token);
-        wx.switchTab({
-          url: `/pages/my/index`,
-        });
+    if (!username) return wx.showToast({ title: '请输入账号', icon: 'none' });
+    if (!password) return wx.showToast({ title: '请输入密码', icon: 'none' });
+    
+    if (this.data.isRegister) {
+      // 注册逻辑
+      if (password !== confirmPassword) return wx.showToast({ title: '两次密码不一致', icon: 'none' });
+      if (this.data.captchaEnabled && !code) return wx.showToast({ title: '请输入验证码', icon: 'none' });
+      
+      wx.showLoading({ title: '注册中...' });
+      try {
+        await request('/register', 'POST', { username, password, confirmPassword, code, uuid }, { headers: { isToken: false } });
+        wx.hideLoading();
+        wx.showToast({ title: '注册成功，请登录', icon: 'success' });
+        this.toggleMode(); 
+      } catch (error) {
+        wx.hideLoading();
+        this.getCode(); 
       }
     } else {
-      const res = await request('/login/getSendMessage', 'get');
-      if (res.success) {
-        wx.navigateTo({
-          url: `/pages/loginCode/loginCode?phoneNumber=${this.data.phoneNumber}`,
-        });
+      // 登录逻辑
+      if (this.data.captchaEnabled && !code) return wx.showToast({ title: '请输入验证码', icon: 'none' });
+
+      wx.showLoading({ title: '登录中...' });
+      try {
+        const res = await request('/login', 'POST', { username, password, code, uuid }, { headers: { isToken: false } });
+        wx.hideLoading();
+        
+        // 存储 Token 并跳转
+        wx.setStorageSync('access_token', res.token);
+        wx.showToast({ title: '登录成功', icon: 'success' });
+        
+        setTimeout(() => {
+          wx.switchTab({ url: '/pages/my/index' }); 
+        }, 1000);
+      } catch (error) {
+        wx.hideLoading();
+        this.getCode(); 
       }
     }
-  },
+  }
 });

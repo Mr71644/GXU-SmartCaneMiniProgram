@@ -1,0 +1,75 @@
+<view class="container">
+  <t-navbar title="智能病害识别" style="background-color: #f7f8fa;" />
+  
+  <view wx:if="{{!imageUrl}}" class="empty-state-wrapper">
+    
+    <view class="upload-section" bindtap="handleUpload">
+      <view class="upload-box">
+        <t-icon name="camera" size="80rpx" color="#2ba471" />
+        <text class="upload-tips">点击拍照或上传甘蔗叶片图片</text>
+        <text class="upload-sub-tips">请尽量让病斑部分居中并占满屏幕</text>
+      </view>
+    </view>
+
+    <view class="guide-card">
+      <view class="card-title">
+        <t-icon name="scan" size="36rpx" color="#333" style="margin-right: 12rpx;"/>
+        <text>支持识别的病虫害类型</text>
+      </view>
+      <view class="tags-container">
+        <t-tag theme="success" variant="light-outline">健康叶片 (Healthy)</t-tag>
+        <t-tag theme="danger" variant="light-outline">赤腐病 (Red Rot)</t-tag>
+        <t-tag theme="warning" variant="light-outline">锈病 (Rust)</t-tag>
+        <t-tag theme="warning" variant="light-outline">花叶病 (Mosaic)</t-tag>
+        <t-tag theme="warning" variant="light-outline">黄叶病 (Yellow)</t-tag>
+        <t-tag theme="primary" variant="light-outline">螨害/红蜘蛛 (Mites)</t-tag>
+        <t-tag theme="default" variant="light-outline">马哇病/虫害 (Mawa)</t-tag>
+      </view>
+    </view>
+
+    <view class="guide-card">
+      <view class="card-title">
+        <t-icon name="info-circle" size="36rpx" color="#333" style="margin-right: 12rpx;"/>
+        <text>拍摄规范建议</text>
+      </view>
+      <view class="tips-list">
+        <view class="tip-item">
+          <t-icon name="check-circle" size="32rpx" color="#2ba471" />
+          <text>对焦清晰：请确保病变叶片清晰可见，不要模糊或剧烈反光。</text>
+        </view>
+        <view class="tip-item">
+          <t-icon name="check-circle" size="32rpx" color="#2ba471" />
+          <text>局部特写：尽量靠近拍摄单片叶片，让病斑占据画面的主要部分。</text>
+        </view>
+        <view class="tip-item">
+          <t-icon name="close-circle" size="32rpx" color="#e34d59" />
+          <text>避免远景：请勿拍摄大面积甘蔗林全景，这会导致模型无法精准提取病斑特征。</text>
+        </view>
+      </view>
+    </view>
+
+  </view>
+
+  <view class="result-section" wx:if="{{imageUrl}}">
+    <view class="image-preview-box">
+      <image src="{{imageUrl}}" mode="aspectFill" class="preview-img"></image>
+      <view class="re-upload-btn" bindtap="handleUpload">重新上传</view>
+    </view>
+
+    <view class="loading-box" wx:if="{{isRecognizing}}">
+      <view class="loading-text">🚀 正在分析叶片纹理特征...</view>
+    </view>
+
+    <view class="conclusion-card" wx:if="{{conclusion}}">
+      <view class="card-header">
+        <text class="card-title">诊断结论</text>
+        <view class="voice-btn {{isPlaying ? 'playing' : ''}}" bindtap="playVoice">
+          <text>{{isPlaying ? '🔊 播报中...' : '🔈 语音播报'}}</text>
+        </view>
+      </view>
+      <view class="card-content">
+        <text user-select="true">{{conclusion}}</text>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "智能病害识别",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "t-navbar": "tdesign-miniprogram/navbar/navbar"
+  }
+}

@@ -1,0 +1,75 @@
+<view class="qa-container">
+  <t-navbar title="SmartCane 西智蔗" style="background-color: #f3f4f6;">
+    <view slot="left" bind:tap="showMenu" style="color: #333; font-size: 32rpx; padding: 20rpx 30rpx 20rpx 0;">历史</view>
+  </t-navbar>
+
+  <t-popup visible="{{menuVisible}}" placement="left" bind:visible-change="onMenuChange">
+    <view class="menu-content">
+      <view class="menu-header">
+        <t-button theme="primary" icon="add" block bind:tap="startNewChat" class="new-chat-btn">新对话</t-button>
+      </view>
+      
+      <scroll-view scroll-y class="history-scroll">
+        <t-cell-group title="近期历史记录">
+          <t-cell 
+            wx:for="{{historyList}}" 
+            wx:key="id" 
+            title="{{item.title}}" 
+            hover 
+            arrow 
+            data-id="{{item.id}}" 
+            data-title="{{item.title}}"
+            bind:tap="switchHistory"
+          />
+        </t-cell-group>
+      </scroll-view>
+    </view>
+  </t-popup>
+
+  <scroll-view class="chat-list" scroll-y="true" scroll-into-view="{{scrollToId}}">
+    
+    <view style="height: 40rpx; flex-shrink: 0; width: 100%;"></view>
+    
+    <block wx:for="{{messageList}}" wx:key="id">
+      <view id="msg-{{item.id}}" class="message-item {{item.role === 'user' ? 'message-user' : 'message-ai'}}">
+        <t-avatar wx:if="{{item.role === 'ai'}}" class="avatar" image="https://sugarcane.gxu.edu.cn/sugarcane_ai/assets/%E5%86%9C%E5%AD%A6%E9%99%A2logo-2LazYfkq.jpg" size="small" />
+        <view class="bubble {{item.role === 'user' ? 'bubble-user' : 'bubble-ai'}}">
+          
+          <view wx:if="{{item.role === 'ai' && item.think}}" class="think-box">
+            <view class="think-header" data-id="{{item.id}}" bind:tap="toggleThink">
+              <text class="think-title">深度思考过程</text>
+              <t-icon name="{{item.isThinkExpanded ? 'chevron-up' : 'chevron-down'}}" size="16" color="#999" />
+            </view>
+            <view wx:if="{{item.isThinkExpanded}}" class="think-content">
+              <text>{{item.think}}</text>
+            </view>
+          </view>
+
+          <text class="main-text" user-select="true">{{item.text}}</text>
+          
+        </view>
+        <t-avatar wx:if="{{item.role === 'user'}}" class="avatar" icon="user" size="small" />
+      </view>
+    </block>
+  </scroll-view>
+
+  <view class="input-area">
+    <view class="input-wrapper">
+      <textarea
+        class="chat-input"
+        placeholder="输入农业问题..."
+        value="{{inputValue}}"
+        bindinput="onInput"
+        auto-height
+        fixed="true"
+        adjust-position="true"
+        cursor-spacing="20"
+        show-confirm-bar="{{false}}"
+        confirm-type="send"
+        bindconfirm="onSend"
+        maxlength="-1"
+      ></textarea>
+    </view>
+    <t-button theme="primary" size="small" class="send-btn" bind:tap="onSend">发送</t-button>
+  </view>
+</view>

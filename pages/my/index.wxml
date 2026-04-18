@@ -1,8 +1,9 @@
 <t-toast id="t-toast" />
 
 <view class="my">
-  <image class="nav-bg" src="/static/bg_navbar.png" />
+  <image class="nav-bg" src="https://subtropagri.gxu.edu.cn/images/bg_navbar.png" />
   <nav title-text="我的" />
+  
   <view class="my-info">
     <t-cell-group>
       <t-cell wx:if="{{isLoad}}" bordered="{{false}}">
@@ -14,51 +15,60 @@
             <t-tag class="tag" variant="light" icon="location">{{personalInfo.city}}</t-tag>
           </view>
         </view>
-        <t-icon slot="right-icon" name="edit" size="40rpx" color="#000000e6" bindtap="onNavigateTo" />
+        <t-icon slot="right-icon" name="edit" size="40rpx" color="#000000e6" bindclick="onNavigateTo" />
       </t-cell>
+      
       <t-cell
         wx:if="{{!isLoad}}"
         title="请先登录/注册"
         bordered="{{false}}"
         t-class-title="cell-class-title"
         t-class-center="cell-class-center"
-        bindtap="onLogin"
+        bindclick="onLogin" 
       >
         <t-avatar slot="left-icon" icon="user" size="128rpx" />
       </t-cell>
     </t-cell-group>
-    <t-divider t-class="divider-class" />
-    <t-grid t-class="grid-class">
-      <t-grid-item
-        wx:for="{{gridList}}"
-        wx:for-item="gridItem"
-        wx:key="type"
-        text="{{gridItem.name}}"
-        icon="{{gridItem.icon}}"
-        class="grid-item {{gridItem.type === 'all' ? 'split-line' : ''}}"
-        data-data="{{gridItem}}"
-        bindclick="onEleClick"
-      />
-    </t-grid>
   </view>
 
-  <view class="my-service">
-    <view class="my-service--tips">推荐服务</view>
-    <t-grid column="{{4}}" class="my-service__list">
-      <t-grid-item
-        class="my-service__list-item"
-        wx:for="{{service}}"
-        wx:key="item"
-        text="{{item.name}}"
-        image="{{item.image}}"
-        url="{{item.url}}"
-        data-data="{{item}}"
-        bindclick="onEleClick"
-      />
-    </t-grid>
+  <view class="my-dashboard">
+    <view class="weather-card">
+      <view class="weather-info">
+        <view class="temp">{{weatherData.temp}}°C</view>
+        <view class="desc">{{weatherData.text}} | 湿度 {{weatherData.humidity}}%</view>
+        <view class="location">
+          <t-icon name="location" size="28rpx" /> 广西南宁试验田
+        </view>
+      </view>
+      <view class="weather-icon">
+        <t-icon name="{{weatherData.iconName}}" size="96rpx" color="#f5a623" />
+      </view>
+    </view>
+
+    <view class="calendar-card">
+      <view class="card-header">
+        <text class="title">我的农事日历</text>
+        <text class="more">查看全部 ></text>
+      </view>
+      <view class="week-view">
+        <block wx:for="{{calendarList}}" wx:key="id">
+          <view class="day-item {{item.isActive ? 'active' : ''}}">
+            <text class="wk">{{item.wk}}</text>
+            <text class="dt">{{item.dt}}</text>
+            <view class="dot"></view>
+          </view>
+        </block>
+      </view>
+      <view class="todo-brief">
+        <view class="todo-item">
+          <t-icon name="time" size="28rpx" color="#2ba471" />
+          <text class="todo-text">14:30 - 1号地块喷洒抗旱剂</text>
+        </view>
+      </view>
+    </view>
   </view>
 
-  <t-cell-group theme="card">
+  <t-cell-group theme="card" class="setting-group">
     <t-cell
       wx:for="{{settingList}}"
       wx:for-item="item"
@@ -71,5 +81,75 @@
       data-data="{{item}}"
       bindclick="onEleClick"
     />
+    
+    <t-cell
+      wx:if="{{isLoad}}"
+      title="修改密码"
+      leftIcon="lock-on"
+      hover
+      arrow
+      bindclick="showPwdModal"
+    />
+
+    <t-cell
+      wx:if="{{isLoad}}"
+      title="退出登录"
+      leftIcon="logout"
+      hover
+      arrow
+      bindclick="handleLogout"
+    />
   </t-cell-group>
-</view>
+
+</view> 
+<t-dialog
+  visible="{{showPwdDialog}}"
+  title="修改密码"
+  confirm-btn="确认修改"
+  cancel-btn="取消"
+  bind:confirm="onConfirmUpdatePwd"
+  bind:cancel="hidePwdModal"
+>
+  <view slot="content" class="pwd-dialog-content">
+    
+    <t-input
+      label="原密码"
+      placeholder="请输入"
+      type="{{showOldPwd ? 'text' : 'password'}}"
+      value="{{oldPassword}}"
+      data-key="oldPassword"
+      bind:change="onPwdInput"
+    >
+      <view slot="suffix" catch:tap="togglePwdIcon" data-key="showOldPwd" style="padding: 10rpx;">
+        <t-icon name="{{showOldPwd ? 'browse' : 'browse-off'}}" size="40rpx" color="#999" />
+      </view>
+    </t-input>
+
+    <t-input
+      label="新密码"
+      placeholder="请输入"
+      type="{{showNewPwd ? 'text' : 'password'}}"
+      value="{{newPassword}}"
+      data-key="newPassword"
+      bind:change="onPwdInput"
+    >
+      <view slot="suffix" catch:tap="togglePwdIcon" data-key="showNewPwd" style="padding: 10rpx;">
+        <t-icon name="{{showNewPwd ? 'browse' : 'browse-off'}}" size="40rpx" color="#999" />
+      </view>
+    </t-input>
+
+    <t-input
+      label="确认密码"
+      placeholder="请再次输入"
+      type="{{showConfirmPwd ? 'text' : 'password'}}"
+      value="{{confirmNewPassword}}"
+      data-key="confirmNewPassword"
+      bind:change="onPwdInput"
+    >
+      <view slot="suffix" catch:tap="togglePwdIcon" data-key="showConfirmPwd" style="padding: 10rpx;">
+        <t-icon name="{{showConfirmPwd ? 'browse' : 'browse-off'}}" size="40rpx" color="#999" />
+      </view>
+    </t-input>
+
+  </view>
+</t-dialog>

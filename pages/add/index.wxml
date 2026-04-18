@@ -1,0 +1,29 @@
+<view class="container">
+  <view class="form-group">
+    <view class="label">选择类型</view>
+    <radio-group class="radio-group" bindchange="typeChange">
+      <label class="radio"><radio value="variety" checked="true"/>甘蔗品种</label>
+      <label class="radio"><radio value="paper"/>甘蔗论文</label>
+    </radio-group>
+  </view>
+
+  <view class="form-group">
+    <view class="label">标题/名称</view>
+    <input class="input" placeholder="请输入名称或论文标题" bindinput="inputTitle"/>
+  </view>
+
+  <view class="form-group">
+    <view class="label">封面图片</view>
+    <view class="upload-box" bindtap="chooseImage">
+      <image wx:if="{{image}}" src="{{image}}" mode="aspectFill" class="preview"></image>
+      <text wx:else class="plus">+</text>
+    </view>
+  </view>
+
+  <view class="form-group">
+    <view class="label">详细内容</view>
+    <textarea class="textarea" placeholder="请输入详细的介绍或摘要内容..." bindinput="inputContent"></textarea>
+  </view>
+
+  <view class="submit-btn" bindtap="submitData">确认发布</view>
+</view>

@@ -2,18 +2,28 @@ const app = getApp();
 
 Component({
   data: {
-    value: '', // 初始值设置为空，避免第一次加载时闪烁
-    unreadNum: 0, // 未读消息数量
+    value: '', // 初始值设置为空，由各个页面的 onShow 来接管高亮状态
+    unreadNum: 0, 
     list: [
       {
         icon: 'home',
-        value: 'index',
+        value: 'home',
         label: '首页',
       },
       {
         icon: 'chat',
-        value: 'notice',
-        label: '消息',
+        value: 'qa',
+        label: 'AI问答',
+      },
+      {
+        icon: 'scan', 
+        value: 'disease', 
+        label: '病害识别',
+      },
+      {
+        icon: 'dashboard',
+        value: 'mannger', // 注意：请确保你的 pages 目录下有一个叫 mannger 的文件夹
+        label: '管理',
       },
       {
         icon: 'user',
@@ -22,36 +32,21 @@ Component({
       },
     ],
   },
-  lifetimes: {
-    ready() {
-      const pages = getCurrentPages();
-      const curPage = pages[pages.length - 1];
-      if (curPage) {
-        const nameRe = /pages\/(\w+)\/index/.exec(curPage.route);
-        if (nameRe === null) return;
-        if (nameRe[1] && nameRe) {
-          this.setData({
-            value: nameRe[1],
-          });
-        }
-      }
 
-      // 同步全局未读消息数量
-      this.setUnreadNum(app.globalData.unreadNum);
-      app.eventBus.on('unread-num-change', (unreadNum) => {
-        this.setUnreadNum(unreadNum);
-      });
-    },
-  },
+  // 👇 这里是你丢失的核心逻辑区块
   methods: {
     handleChange(e) {
+      // 获取你点击的那个 tab 的 value 值（比如 'qa', 'disease'）
       const { value } = e.detail;
-      wx.switchTab({ url: `/pages/${value}/index` });
-    },
 
-    /** 设置未读消息数量 */
-    setUnreadNum(unreadNum) {
-      this.setData({ unreadNum });
-    },
-  },
+      // 使用微信专属的底部导航跳转 API
+      wx.switchTab({
+        // 动态拼接你要跳转的页面路径
+        url: `/pages/${value}/index`,
+        fail: (err) => {
+          console.error('跳转失败，请检查 app.json 中是否注册了该 tabBar 页面:', err);
+        }
+      });
+    }
+  }
 });

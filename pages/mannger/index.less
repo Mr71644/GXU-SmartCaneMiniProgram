@@ -1,0 +1,602 @@
+.page-container {
+  background-color: #f3f4f6;
+  min-height: 100vh;
+}
+
+/* ================= 顶部看板与原生横向布局 ================= */
+.dashboard-card {
+  margin: 24rpx;
+  background-color: #ffffff;
+  border-radius: 24rpx;
+  padding: 24rpx 0;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.03);
+}
+
+.dashboard-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+  padding: 0 32rpx 16rpx 32rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  margin-bottom: 24rpx;
+}
+
+.overview-flex {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 0 10rpx;
+}
+
+.overview-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.overview-item .item-val {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #333;
+  margin-top: 12rpx;
+  margin-bottom: 6rpx;
+}
+
+.overview-item .item-label {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.list-container {
+  padding: 24rpx;
+}
+
+.text-normal {
+  color: #2ba471 !important; /* 正常 绿色 */
+}
+.text-warning {
+  color: #e37318 !important; /* 预警 橙色 */
+}
+.text-danger {
+  color: #e34d59 !important; /* 危险 红色 */
+}
+/* ================= 动态下拉框样式 ================= */
+.device-picker-box {
+  background: #ffffff;
+  border-radius: 16rpx;
+  margin-bottom: 24rpx;
+  padding: 28rpx 32rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.03);
+  border: 1px solid rgba(43, 164, 113, 0.2);
+}
+
+.device-picker-box .picker-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.device-picker-box .picker-inner .picker-label {
+  font-size: 32rpx;
+  color: #555;
+}
+
+.device-picker-box .picker-inner .picker-value {
+  flex: 1;
+  text-align: right;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #2ba471;
+  margin-right: 12rpx;
+}
+
+/* ================= 环境检测卡片样式 ================= */
+.environment-panel {
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 30rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+}
+
+.environment-panel .panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx dashed #eee;
+}
+
+.environment-panel .panel-header .title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.environment-panel .sensor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20rpx;
+}
+
+.environment-panel .sensor-grid .sensor-card {
+  background: #f4f8f6;
+  border-radius: 16rpx;
+  padding: 20rpx;
+  display: flex;
+  align-items: center;
+}
+
+.environment-panel .sensor-grid .sensor-card .sensor-icon {
+  font-size: 44rpx;
+  margin-right: 16rpx;
+}
+
+.environment-panel .sensor-grid .sensor-card .sensor-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.environment-panel .sensor-grid .sensor-card .sensor-info .sensor-name {
+  font-size: 22rpx;
+  color: #666;
+  margin-bottom: 4rpx;
+}
+
+.environment-panel .sensor-grid .sensor-card .sensor-info .sensor-value-box {
+  display: flex;
+  align-items: baseline;
+}
+
+.environment-panel .sensor-grid .sensor-card .sensor-info .sensor-value-box .sensor-value {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.environment-panel .sensor-grid .sensor-card .sensor-info .sensor-value-box .sensor-unit {
+  font-size: 20rpx;
+  color: #999;
+  margin-left: 6rpx;
+}
+
+.empty-hint {
+  grid-column: span 2;
+  text-align: center;
+  padding: 30rpx 0;
+  color: #999;
+  font-size: 24rpx;
+}
+
+/* ================= 呼吸灯动画 ================= */
+.status-wrap {
+  display: flex;
+  align-items: center;
+}
+
+.live-dot {
+  width: 12rpx;
+  height: 12rpx;
+  background-color: #2ba471;
+  border-radius: 50%;
+  margin-right: 12rpx;
+  animation: breathe 1.5s infinite;
+}
+
+.live-tag {
+  display: flex;
+  align-items: center;
+  font-size: 22rpx;
+  color: #2ba471;
+  background: rgba(43, 164, 113, 0.1);
+  padding: 4rpx 16rpx;
+  border-radius: 20rpx;
+}
+
+@keyframes breathe {
+  0% { transform: scale(0.8); opacity: 0.5; box-shadow: 0 0 0 rgba(43, 164, 113, 0.4); }
+  50% { transform: scale(1.1); opacity: 1; box-shadow: 0 0 10rpx rgba(43, 164, 113, 0.8); }
+  100% { transform: scale(0.8); opacity: 0.5; box-shadow: 0 0 0 rgba(43, 164, 113, 0.4); }
+}
+
+/* ================= 监控管理样式 ================= */
+.monitor-card {
+  background-color: #ffffff;
+  border-radius: 16rpx;
+  overflow: hidden;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+}
+
+.monitor-video {
+  position: relative;
+  width: 100%;
+  height: 320rpx;
+  background-color: #000;
+}
+
+.video-cover {
+  width: 100%;
+  height: 100%;
+  opacity: 0.8;
+}
+
+.play-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 50%;
+  width: 96rpx;
+  height: 96rpx;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  backdrop-filter: blur(4px);
+}
+
+.status-tag {
+  position: absolute;
+  top: 16rpx;
+  right: 16rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 32rpx;
+  font-size: 22rpx;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+}
+
+.status-tag .dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  margin-right: 8rpx;
+  animation: breathe 2s infinite ease-in-out;
+}
+.status-tag.online .dot { background-color: #2ba471; box-shadow: 0 0 8rpx #2ba471; }
+.status-tag.offline .dot { background-color: #e34d59; }
+
+.monitor-info {
+  padding: 24rpx;
+}
+.monitor-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 12rpx;
+}
+.monitor-loc {
+  font-size: 26rpx;
+  color: #666;
+  display: flex;
+  align-items: center;
+}
+/* ================= 跳转分包入口按钮样式 ================= */
+.chart-entrance {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, #e8faea 0%, #cbf2d8 100%);
+  padding: 36rpx 40rpx;
+  border-radius: 20rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 4rpx 12rpx rgba(43, 164, 113, 0.15);
+}
+
+.entrance-left {
+  display: flex;
+  flex-direction: column; /* 核心魔法：让里面的两行文字强制上下垂直排列 */
+  justify-content: center;
+}
+
+.entrance-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #1e7a52;
+  margin-bottom: 8rpx;
+  display: block; 
+}
+
+.entrance-sub {
+  font-size: 24rpx;
+  color: #3a996b;
+  display: block;
+}
+/* ================= 统计信息与图表 ================= */
+ec-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ec-container {
+  width: 100%;
+  height: 400rpx;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.stat-overview {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+}
+
+.stat-box {
+  background: #ffffff;
+  width: 30%;
+  border-radius: 16rpx;
+  padding: 24rpx 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.03);
+}
+
+.stat-box .stat-title {
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 12rpx;
+}
+
+.stat-box .stat-value {
+  font-size: 38rpx;
+  font-weight: bold;
+  color: #2ba471;
+}
+
+.stat-box .stat-unit {
+  font-size: 22rpx;
+  font-weight: normal;
+  margin-left: 4rpx;
+}
+
+.chart-card {
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 30rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.04);
+}
+
+.chart-card .chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 20rpx;
+}
+
+.chart-card .chart-header .chart-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.chart-card .chart-header .chart-subtitle {
+  font-size: 22rpx;
+  color: #999;
+}
+
+/* 7天柱状图 */
+.bar-chart {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: 240rpx;
+  padding-bottom: 40rpx;
+  position: relative;
+}
+
+.bar-chart::after {
+  content: '';
+  position: absolute;
+  bottom: 40rpx;
+  left: 0;
+  right: 0;
+  height: 2rpx;
+  background: #eee;
+}
+
+.bar-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 14%;
+  height: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+.bar-item .bar-value {
+  font-size: 20rpx;
+  color: #666;
+  margin-bottom: 8rpx;
+}
+
+.bar-item .bar {
+  width: 36rpx;
+  border-radius: 8rpx 8rpx 0 0;
+  transition: height 0.5s ease-out;
+}
+
+.bar-item .bar-normal { background: linear-gradient(180deg, #53c694 0%, #2ba471 100%); }
+.bar-item .bar-danger { background: linear-gradient(180deg, #ff7a85 0%, #e34d59 100%); }
+
+.bar-item .bar-label {
+  font-size: 20rpx;
+  color: #999;
+  position: absolute;
+  bottom: -36rpx;
+}
+
+.bottom-spacer {
+  height: 180rpx;
+  width: 100%;
+}
+
+/* ================= 统计信息与图表 ================= */
+ec-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ec-container {
+  width: 100%;
+  height: 400rpx;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+/* === 新增：图表数据源筛选器样式 === */
+.chart-filters {
+  display: flex;
+  gap: 20rpx;
+  margin-bottom: 24rpx;
+  padding-top: 10rpx;
+}
+.filter-tag {
+  display: flex;
+  align-items: center;
+  padding: 10rpx 20rpx;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+  font-weight: bold;
+}
+.temp-tag {
+  color: #ff9800;
+  background: rgba(255, 152, 0, 0.1);
+  border: 1px solid rgba(255, 152, 0, 0.2);
+}
+.hum-tag {
+  color: #2ba471;
+  background: rgba(43, 164, 113, 0.1);
+  border: 1px solid rgba(43, 164, 113, 0.2);
+}
+/* ========================================= */
+
+.stat-overview {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+}
+
+.stat-box {
+  background: #ffffff;
+  width: 30%;
+  border-radius: 16rpx;
+  padding: 24rpx 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.03);
+}
+
+.stat-box .stat-title {
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 12rpx;
+}
+
+.stat-box .stat-value {
+  font-size: 38rpx;
+  font-weight: bold;
+  color: #2ba471;
+}
+
+.stat-box .stat-unit {
+  font-size: 22rpx;
+  font-weight: normal;
+  margin-left: 4rpx;
+}
+
+.chart-card {
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 30rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.04);
+}
+
+.chart-card .chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 20rpx;
+}
+
+.chart-card .chart-header .chart-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.chart-card .chart-header .chart-subtitle {
+  font-size: 22rpx;
+  color: #999;
+}
+
+/* 7天柱状图 */
+.bar-chart {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: 240rpx;
+  padding-bottom: 40rpx;
+  position: relative;
+}
+
+.bar-chart::after {
+  content: '';
+  position: absolute;
+  bottom: 40rpx;
+  left: 0;
+  right: 0;
+  height: 2rpx;
+  background: #eee;
+}
+
+.bar-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 14%;
+  height: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+.bar-item .bar-value {
+  font-size: 20rpx;
+  color: #666;
+  margin-bottom: 8rpx;
+}
+
+.bar-item .bar {
+  width: 36rpx;
+  border-radius: 8rpx 8rpx 0 0;
+  transition: height 0.5s ease-out;
+}
+
+.bar-item .bar-normal { background: linear-gradient(180deg, #53c694 0%, #2ba471 100%); }
+.bar-item .bar-danger { background: linear-gradient(180deg, #ff7a85 0%, #e34d59 100%); }
+
+.bar-item .bar-label {
+  font-size: 20rpx;
+  color: #999;
+  position: absolute;
+  bottom: -36rpx;
+}
+
+.bottom-spacer {
+  height: 180rpx;
+  width: 100%;
+}

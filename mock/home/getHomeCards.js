@@ -5,71 +5,71 @@ export default {
     message: '请求成功',
     data: [
       {
-        url: '/static/home/card0.png',
-        desc: '少年,星空与梦想',
+        url: 'https://subtropagri.gxu.edu.cn/images/zbScience.png',
+        desc: '通知公告：Science —— 团队重大成果',
         tags: [
           {
-            text: 'AI绘画',
+            text: '论文成果',
             theme: 'primary',
           },
           {
-            text: '版权素材',
+            text: 'Science',
             theme: 'success',
           },
         ],
       },
       {
-        url: '/static/home/card1.png',
-        desc: '仰望星空的少女',
+        url: 'https://bkimg.cdn.bcebos.com/pic/024f78f0f736afc390db0d73bb19ebc4b64512d4?x-bce-process=image/format,f_auto/resize,m_lfit,limit_1,w_413',
+        desc: '桂柳05136',
         tags: [
           {
-            text: 'AI绘画',
+            text: '品种',
             theme: 'primary',
           },
           {
-            text: '版权素材',
+            text: '广西甘蔗生物育种实验室',
             theme: 'success',
           },
         ],
       },
       {
-        url: '/static/home/card3.png',
-        desc: '仰望星空的少年',
+        url: 'https://tdesign.gtimg.com/mobile/demos/swiper1.png',
+        desc: '桂柳07150',
         tags: [
           {
-            text: 'AI绘画',
+            text: '品种',
             theme: 'primary',
           },
           {
-            text: '版权素材',
+            text: '广西甘蔗生物育种实验室',
             theme: 'success',
           },
         ],
       },
       {
-        url: '/static/home/card2.png',
-        desc: '少年,星空与梦想',
+        url: 'https://tdesign.gtimg.com/mobile/demos/swiper2.png',
+        desc: '柳城1541',
         tags: [
           {
-            text: 'AI绘画',
+            text: '品种',
             theme: 'primary',
           },
           {
-            text: '版权素材',
+            text: '广西甘蔗生物育种实验室',
             theme: 'success',
           },
         ],
       },
       {
-        url: '/static/home/card4.png',
-        desc: '多彩的天空',
+        url: 'https://tdesign.gtimg.com/mobile/demos/swiper3.png',
+        desc: '中蔗1号',
         tags: [
           {
-            text: 'AI绘画',
+            text: '品种',
             theme: 'primary',
           },
           {
-            text: '版权素材',
+            text: '广西甘蔗生物育种实验室',
             theme: 'success',
           },
         ],

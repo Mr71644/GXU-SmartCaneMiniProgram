@@ -1,44 +1,65 @@
-import config from '~/config';
-
-const { baseUrl } = config;
-const delay = config.isMock ? 500 : 0;
-function request(url, method = 'GET', data = {}) {
-  const header = {
-    'content-type': 'application/json',
-    // 有其他content-type需求加点逻辑判断处理即可
-  };
-  // 获取token，有就丢进请求头
-  const tokenString = wx.getStorageSync('access_token');
-  if (tokenString) {
-    header.Authorization = `Bearer ${tokenString}`;
-  }
+// ⚠️ 极其重要：后端地址配置
+const BASE_URL = 'https://subtropagri.gxu.edu.cn/dev-api';
+function request(url, method = 'GET', data = {}, options = {}) {
   return new Promise((resolve, reject) => {
+    // 构造请求头
+    const header = {
+      'content-type': 'application/json;charset=utf-8',
+      ...options.headers // 允许传入自定义头
+    };
+    
+    // 获取本地存储的 Token
+    const tokenString = wx.getStorageSync('access_token');
+    
+    // 判断是否需要携带 Token（对应 RuoYi 前端的 isToken: false 逻辑，登录/获取验证码时不需要带）
+    const isToken = (options.headers || {}).isToken === false;
+    if (tokenString && !isToken) {
+      header.Authorization = `Bearer ${tokenString}`;
+    }
+
+    // 发起真实的微信网络请求
     wx.request({
-      url: baseUrl + url,
-      method,
-      data,
-      dataType: 'json', // 微信官方文档中介绍会对数据进行一次JSON.parse
-      header,
+      url: BASE_URL + url,
+      method: method.toUpperCase(),
+      data: data,
+      header: header,
+      timeout: 10000,
       success(res) {
-        setTimeout(() => {
-          // HTTP状态码为200才视为成功
-          if (res.code === 200) {
-            resolve(res);
-          } else {
-            // wx.request的特性，只要有响应就会走success回调，所以在这里判断状态，非200的均视为请求失败
-            reject(res);
-          }
-        }, delay);
+        // 微信 API 会在外面包一层，所以真实的后端数据在 res.data 里
+        const result = res.data;
+        const code = result.code || 200;
+        const msg = result.msg || '系统未知错误';
+
+        // 状态码拦截判断（完美复刻你的 Vue request.js）
+        if (code === 401) {
+          wx.showModal({
+            title: '提示',
+            content: '登录状态已过期，请重新登录',
+            showCancel: false,
+            success: () => {
+              wx.removeStorageSync('access_token');
+              wx.reLaunch({ url: '/pages/login/index' }); // 踢回登录页
+            }
+          });
+          reject('会话过期');
+        } else if (code === 500) {
+          wx.showToast({ title: msg, icon: 'none' });
+          reject(new Error(msg));
+        } else if (code !== 200) {
+          wx.showToast({ title: msg, icon: 'none' });
+          reject(result);
+        } else {
+          // HTTP 200 且 业务 code 200，说明大功告成，直接返回数据给页面
+          resolve(result);
+        }
       },
       fail(err) {
-        setTimeout(() => {
-          // 断网、服务器挂了都会fail回调，直接reject即可
-          reject(err);
-        }, delay);
-      },
+        wx.showToast({ title: '网络连接异常，请检查后端是否启动', icon: 'none' });
+        reject(err);
+      }
     });
   });
 }
 
-// 导出请求和服务地址
+// 导出请求工具
 export default request;

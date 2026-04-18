@@ -1,91 +1,93 @@
-.login {
-  &__title {
-    color: rgba(0, 0, 0, 0.9);
-    font-size: 56rpx;
-    font-weight: 600;
-    line-height: 72rpx;
-    padding: 16rpx 32rpx 40rpx;
-  }
+.login-container {
+  padding: 0 50rpx;
+  min-height: 100vh;
+  background-color: #ffffff;
+  position: relative;
+}
 
-  &__input {
-    .input-label {
-      display: flex;
-      padding-right: 32rpx;
-      box-sizing: border-box;
-      border-right: 1rpx solid #e7e7e7;
-    }
+/* 返回按钮定位 */
+.back-btn {
+  position: absolute;
+  top: 110rpx; 
+  left: 30rpx;
+  z-index: 99;
+  padding: 10rpx;
+}
 
-    .input-icon {
-      margin-left: 8rpx;
-    }
-  }
+.header {
+  padding-top: 220rpx; 
+  margin-bottom: 80rpx;
+}
 
-  &__tips {
-    color: rgba(0, 0, 0, 0.4);
-    font-size: 24rpx;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 40rpx;
-    margin: 24rpx 32rpx 32rpx;
-  }
+.title {
+  font-size: 52rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 16rpx;
+}
 
-  &__button {
-    margin: 0 32rpx;
-  }
+.subtitle {
+  font-size: 28rpx;
+  color: #999;
+}
 
-  &__password--forget {
-    display: flex;
-    font-size: 24rpx;
-    align-items: center;
-    margin: 32rpx;
-    line-height: 40rpx;
-  }
+.form-group {
+  margin-bottom: 60rpx;
+}
 
-  &__others {
-    margin: 64rpx 32rpx auto 32rpx;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+.input-item {
+  display: flex;
+  align-items: center;
+  border-bottom: 2rpx solid #eeeeee;
+  padding: 20rpx 10rpx; /* 稍微缩小高度，视觉上更精致 */
+  margin-bottom: 20rpx;
+  transition: all 0.3s;
+}
 
-    &-label {
-      min-width: 96rpx;
-      color: rgba(0, 0, 0, 0.6);
-      font-size: 24rpx;
-      line-height: 40rpx;
-    }
+.input-item:focus-within {
+  border-bottom-color: #256BCB; 
+}
 
-    &-buttons {
-      flex: 1;
-      margin-left: 32rpx;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
+.input {
+  flex: 1;
+  margin-left: 20rpx;
+  font-size: 32rpx;
+  color: #333;
+  height: 80rpx; /* 统一输入框高度 */
+}
 
-      .button {
-        margin: 0 !important;
+.captcha-item {
+  display: flex;
+  justify-content: space-between;
+}
 
-        &:not(:last-child) {
-          margin-right: 32rpx !important;
-        }
-      }
-    }
-  }
+.captcha-img {
+  width: 220rpx;
+  height: 80rpx;
+  background-color: #f5f5f5;
+  border-radius: 8rpx;
+  margin-left: 20rpx;
+}
 
-  // 覆盖组件样式
-  .radio-class {
-    --td-radio-icon-size: 32rpx;
-    --td-radio-label-line-height: 40rpx;
+.submit-btn {
+  background-color: #256BCB; 
+  color: #ffffff;
+  font-size: 34rpx;
+  border-radius: 48rpx;
+  padding: 24rpx 0;
+  line-height: 1.5;
+  box-shadow: 0 8rpx 20rpx rgba(37, 107, 203, 0.3);
+  letter-spacing: 10rpx;
+  margin-top: 40rpx;
+}
 
-    align-items: center;
-  }
+.submit-btn:active {
+  background-color: #1a4f96;
+}
 
-  .radio-class-icon {
-    margin-top: 0 !important;
-  }
-
-  .radio-class-label {
-    margin-left: 8rpx !important;
-    font-size: 24rpx !important;
-    line-height: 40rpx !important;
-  }
+.switch-mode {
+  text-align: center;
+  margin-top: 60rpx;
+  font-size: 28rpx;
+  color: #256BCB;
 }
