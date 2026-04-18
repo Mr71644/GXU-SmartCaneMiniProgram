@@ -1,4 +1,4 @@
-<t-navbar title="搜索" left-arrow />
+<t-navbar title="搜索" left-arrow placeholder="{{true}}" />
 <view class="page search-page">
   <view class="search-input">
     <t-search

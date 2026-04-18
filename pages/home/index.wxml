@@ -1,5 +1,5 @@
 <view class="container">
-  <t-navbar title="甘蔗专区" style="background-color: #ffffff;" />
+  <t-navbar title="甘蔗专区" style="background-color: #ffffff;" placeholder="{{true}}" />
   <view class="tabs">
     <view class="tab-item {{activeTab === 0 ? 'active' : ''}}" bindtap="switchTab" data-index="0">甘蔗品种</view>
     <view class="tab-item {{activeTab === 1 ? 'active' : ''}}" bindtap="switchTab" data-index="1">相关公告</view>

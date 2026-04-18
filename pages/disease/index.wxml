@@ -1,5 +1,5 @@
 <view class="container">
-  <t-navbar title="智能病害识别" style="background-color: #f7f8fa;" />
+  <t-navbar title="智能病害识别" style="background-color: #f7f8fa;" placeholder="{{true}}" />
   
   <view wx:if="{{!imageUrl}}" class="empty-state-wrapper">
     

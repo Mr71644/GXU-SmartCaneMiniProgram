@@ -1,6 +1,6 @@
 <view class="page-container">
   
-  <t-navbar title="高级分析报表" left-arrow bind:go-back="onBack" style="background-color: #f3f4f6;" />
+  <t-navbar title="高级分析报表" left-arrow bind:go-back="onBack" style="background-color: #f3f4f6;" placeholder="{{true}}" />
 
   <view class="header-section">
     <view class="title">24小时环境动态分析</view>

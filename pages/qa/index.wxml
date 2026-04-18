@@ -1,5 +1,5 @@
 <view class="qa-container">
-  <t-navbar title="SmartCane 西智蔗" style="background-color: #f3f4f6;">
+  <t-navbar title="SmartCane 西智蔗" style="background-color: #f3f4f6;" placeholder="{{true}}">
     <view slot="left" bind:tap="showMenu" style="color: #333; font-size: 32rpx; padding: 20rpx 30rpx 20rpx 0;">历史</view>
   </t-navbar>
 

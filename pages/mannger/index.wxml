@@ -1,5 +1,5 @@
 <view class="page-container">
-  <t-navbar title="西智蔗 - 农务管理" style="background-color: #f3f4f6;" />
+  <t-navbar title="西智蔗 - 农务管理" style="background-color: #f3f4f6;" placeholder="{{true}}" />
 
   <view class="dashboard-card">
     <view class="dashboard-title">物联网中枢概况</view>
