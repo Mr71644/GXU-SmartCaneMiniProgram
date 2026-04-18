@@ -1,3 +1,6 @@
+const plugin = requirePlugin("WechatSI");
+const manager = plugin.getRecordRecognitionManager();
+
 Page({
   data: {
     inputValue: '',
@@ -14,6 +17,25 @@ Page({
     // 页面加载时，去手机内存里读取之前保存的历史记录清单
     const savedHistory = wx.getStorageSync('smartcane_history_list') || [];
     this.setData({ historyList: savedHistory });
+
+    // 初始化语音识别管理器回调
+    manager.onStop = (res) => {
+      this.setData({ isRecording: false, wantCancel: false });
+      if (this._voiceCancelled) {
+        this._voiceCancelled = false;
+        return;
+      }
+      const result = res.result || '';
+      if (result) {
+        this.setData({ inputValue: result });
+      }
+    };
+
+    manager.onError = (res) => {
+      this.setData({ isRecording: false, wantCancel: false });
+      this._voiceCancelled = false;
+      wx.showToast({ title: '识别失败，请重试', icon: 'none' });
+    };
 
     // 默认开启一个新对话
     this.startNewChat();
@@ -91,10 +113,12 @@ Page({
     this.saveCurrentSession(); // 状态改变也存一下
   },
 
-  // --- 语音交互（模拟） ---
+  // --- 语音交互 ---
   onVoiceStart(e) {
     this.setData({ isRecording: true, wantCancel: false });
+    this._voiceCancelled = false;
     this._startTouchY = e.touches[0].clientY;
+    manager.start({ lang: "zh_CN" });
   },
 
   onVoiceMove(e) {
@@ -108,15 +132,10 @@ Page({
   },
 
   onVoiceEnd() {
-    const { wantCancel } = this.data;
-    if (wantCancel) {
-      // 上滑取消：直接取消，不填入文字
-      this.setData({ isRecording: false, wantCancel: false });
-      return;
+    if (this.data.wantCancel) {
+      this._voiceCancelled = true;
     }
-    this.setData({ isRecording: false });
-    // 模拟识别结果，填入输入框
-    this.setData({ inputValue: '这是语音识别测试文字' });
+    manager.stop();
   },
 
   onInput(e) {
