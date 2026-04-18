@@ -5,7 +5,9 @@ Page({
     scrollToId: '',
     currentSessionId: '', // 当前会话的唯一标识
     historyList: [],      // 真实的本地历史列表
-    messageList: []       // 当前显示的聊天气泡
+    messageList: [],      // 当前显示的聊天气泡
+    isRecording: false,   // 是否正在录音中
+    wantCancel: false     // 上滑是否触发取消
   },
 
   onLoad() {
@@ -89,6 +91,34 @@ Page({
     this.saveCurrentSession(); // 状态改变也存一下
   },
 
+  // --- 语音交互（模拟） ---
+  onVoiceStart(e) {
+    this.setData({ isRecording: true, wantCancel: false });
+    this._startTouchY = e.touches[0].clientY;
+  },
+
+  onVoiceMove(e) {
+    if (!this.data.isRecording) return;
+    const moveY = e.touches[0].clientY;
+    const deltaY = this._startTouchY - moveY; // 正值表示上滑
+    const wantCancel = deltaY > 80; // 上滑超过80px视为取消
+    if (wantCancel !== this.data.wantCancel) {
+      this.setData({ wantCancel });
+    }
+  },
+
+  onVoiceEnd() {
+    const { wantCancel } = this.data;
+    if (wantCancel) {
+      // 上滑取消：直接取消，不填入文字
+      this.setData({ isRecording: false, wantCancel: false });
+      return;
+    }
+    this.setData({ isRecording: false });
+    // 模拟识别结果，填入输入框
+    this.setData({ inputValue: '这是语音识别测试文字' });
+  },
+
   onInput(e) {
     this.setData({ inputValue: e.detail.value });
   },
@@ -105,7 +135,7 @@ Page({
       text: currentText
     };
 
-    this.setData({
+    this.setData({ 
       messageList: [...this.data.messageList, newUserMsg],
       inputValue: '', 
       scrollToId: `msg-${newUserMsg.id}`

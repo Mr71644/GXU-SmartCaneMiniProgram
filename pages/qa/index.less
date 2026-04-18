@@ -96,12 +96,44 @@ page {
   padding: 0;
 }
 
+/* --- 麦克风图标 --- */
+.mic-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64rpx;
+  height: 64rpx;
+  margin-right: 12rpx;
+  margin-bottom: 6rpx;
+  flex-shrink: 0;
+}
+
+/* --- 上滑取消提示 --- */
+.cancel-hint {
+  position: absolute;
+  top: -80rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  background-color: rgba(0, 0, 0, 0.7);
+  border-radius: 16rpx;
+  padding: 12rpx 24rpx;
+  white-space: nowrap;
+}
+
+.cancel-hint-text {
+  font-size: 24rpx;
+  color: #ffffff;
+  margin-left: 8rpx;
+}
+
 .send-btn {
   border-radius: 32rpx !important;
   background-color: #2ba471 !important;
   border: none !important;       /* 粗暴去除常规边框 */
   box-shadow: none !important;   /* 去除可能存在的蓝色发光阴影 */
-  margin-bottom: 6rpx; 
+  margin-bottom: 6rpx;
 }
 .send-btn::after {
   border: none !important;

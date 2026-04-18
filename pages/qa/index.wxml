@@ -54,6 +54,10 @@
   </scroll-view>
 
   <view class="input-area">
+    <view class="mic-icon" bind:longpress="onVoiceStart" bind:touchend="onVoiceEnd" bind:touchmove="onVoiceMove">
+      <t-icon name="microphone" size="48rpx" color="{{isRecording ? '#2ba471' : '#666'}}" />
+    </view>
+
     <view class="input-wrapper">
       <textarea
         class="chat-input"
@@ -70,6 +74,12 @@
         maxlength="-1"
       ></textarea>
     </view>
+
     <t-button theme="primary" size="small" class="send-btn" bind:tap="onSend">发送</t-button>
+
+    <view wx:if="{{isRecording && wantCancel}}" class="cancel-hint">
+      <t-icon name="close-circle" size="32rpx" color="#ff4d4f" />
+      <text class="cancel-hint-text">松开手指取消识别</text>
+    </view>
   </view>
 </view>

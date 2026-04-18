@@ -1,0 +1,1 @@
+- [Project Identity](project-identity.md) — SmartCane / "Xi Zhi Zhe" sugarcane agriculture WeChat Mini Program
