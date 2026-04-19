@@ -10,7 +10,8 @@ Page({
     historyList: [],      // 真实的本地历史列表
     messageList: [],      // 当前显示的聊天气泡
     isRecording: false,   // 是否正在录音中
-    wantCancel: false     // 上滑是否触发取消
+    wantCancel: false,    // 上滑是否触发取消
+    cursorPos: 0          // 光标位置，用于超行时自动滚动到底部
   },
 
   onLoad() {
@@ -27,7 +28,15 @@ Page({
       }
       const result = res.result || '';
       if (result) {
-        this.setData({ inputValue: result });
+        this.setData({ inputValue: result, cursorPos: result.length });
+      }
+    };
+
+    // 实时识别回调：录音过程中持续触发，逐字更新输入框
+    manager.onRecognize = (res) => {
+      const result = res.result || '';
+      if (result) {
+        this.setData({ inputValue: result, cursorPos: result.length });
       }
     };
 
