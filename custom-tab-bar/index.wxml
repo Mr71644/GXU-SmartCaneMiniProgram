@@ -1,7 +1,5 @@
 <t-tab-bar value="{{ value }}" theme="tag" split="{{ false }}" bind:change="handleChange">
-  <t-tab-bar-item icon="home" value="home">首页</t-tab-bar-item>
-  <t-tab-bar-item icon="chat" value="qa">AI问答</t-tab-bar-item>
-  <t-tab-bar-item icon="scan" value="disease">病害识别</t-tab-bar-item>
-  <t-tab-bar-item icon="dashboard" value="mannger">管理</t-tab-bar-item>
-  <t-tab-bar-item icon="user" value="my">我的</t-tab-bar-item>
+  <t-tab-bar-item wx:for="{{list}}" wx:key="value" icon="{{item.icon}}" value="{{item.value}}">
+    {{item.label}}
+  </t-tab-bar-item>
 </t-tab-bar>

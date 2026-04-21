@@ -1,5 +1,6 @@
 // ⚠️ 极其重要：后端地址配置
-const BASE_URL = 'https://subtropagri.gxu.edu.cn/dev-api';
+// const BASE_URL = 'https://subtropagri.gxu.edu.cn/dev-api';
+const BASE_URL = 'http://172.31.221.53:8080';
 function request(url, method = 'GET', data = {}, options = {}) {
   return new Promise((resolve, reject) => {
     // 构造请求头
@@ -38,6 +39,10 @@ function request(url, method = 'GET', data = {}, options = {}) {
             showCancel: false,
             success: () => {
               wx.removeStorageSync('access_token');
+              const app = getApp();
+              if (app && app.clearAdminStatus) {
+                app.clearAdminStatus();
+              }
               wx.reLaunch({ url: '/pages/login/index' }); // 踢回登录页
             }
           });

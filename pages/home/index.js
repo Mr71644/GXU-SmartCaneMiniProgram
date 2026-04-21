@@ -66,8 +66,9 @@ Page({
   onShow: function () {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({
-        value: 'home' 
+        value: 'home'
       })
+      this.getTabBar().refreshAdminStatus();
     }
   },
 

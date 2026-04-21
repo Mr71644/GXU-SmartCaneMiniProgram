@@ -41,6 +41,7 @@ Page({
   async onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ value: 'my' });
+      this.getTabBar().refreshAdminStatus();
     }
 
     const token = wx.getStorageSync('access_token');
@@ -63,12 +64,23 @@ Page({
     try {
       const res = await request('/getInfo', 'GET');
       if (res.user) {
+        console.log(res);
         this.setData({
           'personalInfo.name': res.user.nickName || res.user.userName,
-          'personalInfo.image': res.user.avatar || 'https://tdesign.gtimg.com/mobile/demos/avatar1.png', 
-          'personalInfo.star': res.user.roles && res.user.roles.length > 0 ? res.user.roles[0].roleName : '普通用户', 
-          'personalInfo.city': res.user.phonenumber || '未绑定手机' 
+          'personalInfo.image': res.user.avatar || 'https://tdesign.gtimg.com/mobile/demos/avatar1.png',
+          'personalInfo.star': res.user.roles && res.user.roles.length > 0 ? res.user.roles[0].roleName : '普通用户',
+          'personalInfo.city': res.user.phonenumber || '未绑定手机'
         });
+
+        // 同步角色状态到全局
+        if (res.user.roles && res.user.roles.length > 0) {
+          const roleKey = res.user.roles[0].roleKey || '';
+          getApp().setAdminStatus(roleKey);
+          // 角色更新后刷新 TabBar 显示
+          if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+            this.getTabBar().refreshAdminStatus();
+          }
+        }
       }
     } catch (error) {
       console.error('获取用户信息失败', error);
@@ -83,6 +95,7 @@ Page({
   handleLogout(showPrompt = true) {
     const doLogout = () => {
       wx.removeStorageSync('access_token');
+      getApp().clearAdminStatus();
       this.setData({ isLoad: false, personalInfo: {} });
     };
 

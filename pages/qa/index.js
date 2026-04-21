@@ -55,6 +55,7 @@ Page({
       this.getTabBar().setData({
         value: 'qa' // 注意：这个值必须和 custom-tab-bar/index.js 里的对应 value 保持一致
       });
+      this.getTabBar().refreshAdminStatus();
     }
   },
 

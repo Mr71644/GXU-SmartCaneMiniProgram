@@ -41,14 +41,29 @@ Page({
   raw7DayData: [],
 
   onLoad() {
+    if (!this.checkAdminAccess()) return;
     this.loginAndFetchData();
   },
 
   onShow() {
+    if (!this.checkAdminAccess()) return;
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ value: 'mannger' });
+      this.getTabBar().refreshAdminStatus();
     }
     this.startPolling();
+  },
+
+  // 权限守卫：非超级管理员拦截跳转首页
+  checkAdminAccess() {
+    const token = wx.getStorageSync('access_token');
+    const app = getApp();
+    if (!token || !app.globalData.isAdmin) {
+      wx.showToast({ title: '无权限访问', icon: 'none' });
+      wx.switchTab({ url: '/pages/home/index' });
+      return false;
+    }
+    return true;
   },
 
   onHide() { this.stopPolling(); },

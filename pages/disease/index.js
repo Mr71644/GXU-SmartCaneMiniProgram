@@ -9,8 +9,9 @@ Page({
   onShow: function () {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({
-        value: 'disease' 
+        value: 'disease'
       })
+      this.getTabBar().refreshAdminStatus();
     }
   },
 

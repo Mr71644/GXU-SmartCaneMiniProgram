@@ -96,8 +96,20 @@ Page({
         const res = await request('/login', 'POST', { username, password, code, uuid }, { headers: { isToken: false } });
         wx.hideLoading();
         
-        // 存储 Token 并跳转
+        // 存储 Token
         wx.setStorageSync('access_token', res.token);
+
+        // 登录成功后立即获取角色信息并缓存
+        try {
+          const infoRes = await request('/getInfo', 'GET');
+          if (infoRes.user && infoRes.user.roles && infoRes.user.roles.length > 0) {
+            const roleKey = infoRes.user.roles[0].roleKey || '';
+            getApp().setAdminStatus(roleKey);
+          }
+        } catch (e) {
+          console.warn('登录后获取角色信息失败', e);
+        }
+
         wx.showToast({ title: '登录成功', icon: 'success' });
         
         setTimeout(() => {
