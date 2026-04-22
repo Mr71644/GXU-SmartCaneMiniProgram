@@ -96,6 +96,9 @@ Page({
     const doLogout = () => {
       wx.removeStorageSync('access_token');
       getApp().clearAdminStatus();
+      if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+        this.getTabBar().refreshAdminStatus();
+      }
       this.setData({ isLoad: false, personalInfo: {} });
     };
 
