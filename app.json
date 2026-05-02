@@ -71,7 +71,7 @@
       "root": "packageAdmin",
       "name": "adminSubPkg",
       "pages": [
-        "pages/chartDetail/index" 
+        "pages/chartDetail/index"
       ]
     }
   ],

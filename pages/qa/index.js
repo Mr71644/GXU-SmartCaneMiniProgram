@@ -107,7 +107,7 @@ Page({
       // 截取用户的第一句话作为历史记录的标题（最多12个字）
       const title = firstUserQuestion.length > 12 ? firstUserQuestion.substring(0, 12) + '...' : firstUserQuestion;
       const newList = [{ id: currentSessionId, title }, ...historyList];
-      
+
       this.setData({ historyList: newList });
       wx.setStorageSync('smartcane_history_list', newList);
     }
@@ -156,64 +156,82 @@ Page({
     const currentText = this.data.inputValue.trim();
     if (!currentText) return;
 
-    this.data.inputValue = ''; 
+    this.data.inputValue = '';
 
     const newUserMsg = {
-      id: Date.now() + Math.floor(Math.random() * 1000), 
+      id: Date.now() + Math.floor(Math.random() * 1000),
       role: 'user',
       text: currentText
     };
 
-    this.setData({ 
+    this.setData({
       messageList: [...this.data.messageList, newUserMsg],
-      inputValue: '', 
+      inputValue: '',
       scrollToId: `msg-${newUserMsg.id}`
     });
 
-    // 👇 判断是不是刚开口说话，触发保存记录和标题
+    // 判断是不是刚开口说话，触发保存记录和标题
     const isFirstQuestion = this.data.messageList.length === 2;
     this.saveCurrentSession(isFirstQuestion ? currentText : null);
 
     wx.showLoading({ title: '思考中...' });
 
+    // 构建对话上下文：取最近5条消息，与Web端保持一致
+    const chatData = this.data.messageList.slice(-5).map(msg => ({
+      role: msg.role === 'user' ? 'user' : 'assistant',
+      content: msg.text
+    }));
+
     // 发起大模型请求
+    const token = wx.getStorageSync('access_token');
+    const header = { 'content-type': 'application/json' };
+    if (token) header.Authorization = `Bearer ${token}`;
+
     wx.request({
-      url: 'https://subtropagri.gxu.edu.cn/dev-api/ai/api/knowledge', 
-      method: 'POST', 
-      data: { messages: [{ role: 'user', content: currentText }] },
-      header: { 'content-type': 'application/json' },
+      url: 'https://sugarcane.gxu.edu.cn/dev-api/agriculture/chat',
+      method: 'POST',
+      data: JSON.stringify(chatData),
+      header,
       success: (res) => {
         wx.hideLoading();
         let finalAnswer = '';
 
         if (typeof res.data === 'string' && res.data.includes('data:')) {
+          // SSE 格式：逐行提取 data: 后的纯文本（与 Web 端一致）
           const lines = res.data.split('\n');
           for (let i = 0; i < lines.length; i++) {
             const line = lines[i].trim();
             if (line.startsWith('data:')) {
-              const jsonStr = line.replace('data:', '').trim();
-              if (jsonStr === '[DONE]') continue;
-              try {
-                const jsonObj = JSON.parse(jsonStr);
-                if (jsonObj.code === 200 && jsonObj.data) {
-                  finalAnswer += jsonObj.data.replace(/\[DONE\]/g, '');
-                }
-              } catch (e) {}
+              const data = line.substring(5);
+              if (data === 'DONE' || data === '[DONE]') continue;
+              finalAnswer += data;
             }
           }
+        } else if (typeof res.data === 'object' && res.data !== null) {
+          // JSON 错误响应（如未登录 401）
+          if (res.data.code === 401) {
+            wx.showToast({ title: '请先登录', icon: 'none' });
+            return;
+          }
+          finalAnswer = res.data.msg || '服务异常，请稍后重试';
         } else {
-          finalAnswer = res.data.answer || res.data.text || res.data.reply || '返回格式异常';
+          finalAnswer = String(res.data || '返回格式异常');
         }
 
         finalAnswer = finalAnswer.replace(/\[?DONE\]?/g, '').trim();
 
         let thinkText = "";
         let mainText = finalAnswer;
-        const thinkMatch = finalAnswer.match(/<think>([\s\S]*?)<\/think>/);
+        const thinkRegex = /<think[^>]*>([\s\S]*?)<\/think\s*>/;
+        const thinkMatch = finalAnswer.match(thinkRegex);
         if (thinkMatch) {
-          thinkText = thinkMatch[1].trim(); 
-          mainText = finalAnswer.replace(/<think>[\s\S]*?<\/think>/, '').trim(); 
+          thinkText = thinkMatch[1].trim();
+          mainText = finalAnswer.replace(thinkRegex, '').trim();
         }
+
+        // 清理残留标签和格式伪影
+        mainText = mainText.replace(/<[^>]+>/g, '').replace(/###/g, '\n').trim();
+        thinkText = thinkText.replace(/<[^>]+>/g, '').replace(/###/g, '\n').trim();
 
         const newAiMsg = {
           id: Date.now() + Math.floor(Math.random() * 1000),
@@ -228,14 +246,14 @@ Page({
           scrollToId: `msg-${newAiMsg.id}`
         });
 
-        // 👇 AI 回答完毕后，将最新的聊天记录存入手机
+        // AI 回答完毕后，将最新的聊天记录存入手机
         this.saveCurrentSession();
       },
       fail: (err) => {
         wx.hideLoading();
         wx.showToast({ title: '网络开小差了', icon: 'none' });
       }
-      
+
     });
   }
 })

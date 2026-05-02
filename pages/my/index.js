@@ -64,7 +64,7 @@ Page({
     try {
       const res = await request('/getInfo', 'GET');
       if (res.user) {
-        console.log(res);
+        // console.log(res);
         this.setData({
           'personalInfo.name': res.user.nickName || res.user.userName,
           'personalInfo.image': res.user.avatar || 'https://tdesign.gtimg.com/mobile/demos/avatar1.png',
