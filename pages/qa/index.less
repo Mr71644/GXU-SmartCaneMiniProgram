@@ -45,7 +45,7 @@ page {
   border-radius: 16rpx;
   font-size: 28rpx;
   line-height: 1.5;
-  word-break: break-all;
+  word-break: break-word;
 }
 
 .bubble-ai {
@@ -53,6 +53,28 @@ page {
   color: #333333;
   border-top-left-radius: 4rpx; /* AI气泡左上角变尖 */
   box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.05);
+
+  .t-chat-markdown {
+    font-size: 28rpx;
+    line-height: 1.8;
+    text-align: justify;
+    word-break: break-word;
+  }
+
+  .t-chat-markdown-p {
+    margin-bottom: 16rpx;
+  }
+
+  .t-chat-markdown-h {
+    font-size: 28rpx;
+    font-weight: bold;
+    margin: 16rpx 0;
+    border: none;
+  }
+
+  .t-chat-markdown-list-item {
+    margin-bottom: 8rpx;
+  }
 }
 
 .bubble-user {
@@ -305,7 +327,7 @@ page {
   font-size: 26rpx;
   color: #666666;
   line-height: 1.6;
-  word-break: break-all;
+  word-break: break-word;
 }
 
 .main-text {

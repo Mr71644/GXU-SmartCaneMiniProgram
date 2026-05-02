@@ -1,25 +1,142 @@
 const plugin = requirePlugin("WechatSI");
 const manager = plugin.getRecordRecognitionManager();
 
+// ArrayBuffer → UTF-8 String（用于 onChunkReceived 的逐块解码）
+function ab2str(buf) {
+  const bytes = new Uint8Array(buf);
+  let result = '';
+  let i = 0;
+  while (i < bytes.length) {
+    const b1 = bytes[i++];
+    if (b1 < 0x80) {
+      result += String.fromCharCode(b1);
+    } else if ((b1 & 0xE0) === 0xC0) {
+      result += String.fromCharCode(((b1 & 0x1F) << 6) | (bytes[i++] & 0x3F));
+    } else if ((b1 & 0xF0) === 0xE0) {
+      result += String.fromCharCode(((b1 & 0x0F) << 12) | ((bytes[i++] & 0x3F) << 6) | (bytes[i++] & 0x3F));
+    } else if ((b1 & 0xF8) === 0xF0) {
+      const cp = ((b1 & 0x07) << 18) | ((bytes[i++] & 0x3F) << 12)
+        | ((bytes[i++] & 0x3F) << 6) | (bytes[i++] & 0x3F);
+      if (String.fromCodePoint) {
+        result += String.fromCodePoint(cp);
+      } else {
+        // surrogate pair fallback
+        cp -= 0x10000;
+        result += String.fromCharCode(0xD800 + (cp >> 10), 0xDC00 + (cp & 0x3FF));
+      }
+    }
+  }
+  return result;
+}
+
+// HTML → Markdown（后端返回 <p>/<b> 等标签，t-chat-markdown 不支持 HTML）
+function htmlToMarkdown(html) {
+  if (!html) return '';
+  let md = html;
+  md = md.replace(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/gi, (_, level, text) =>
+    '\n' + '#'.repeat(parseInt(level)) + ' ' + text.trim() + '\n');
+  md = md.replace(/<p[^>]*>([\s\S]*?)<\/p>/gi, '$1\n\n');
+  md = md.replace(/<br\s*\/?>/gi, '\n');
+  md = md.replace(/<(?:strong|b)[^>]*>([\s\S]*?)<\/(?:strong|b)>/gi, '**$1**');
+  md = md.replace(/<(?:em|i)[^>]*>([\s\S]*?)<\/(?:em|i)>/gi, '*$1*');
+  md = md.replace(/<(?:del|s)[^>]*>([\s\S]*?)<\/(?:del|s)>/gi, '~~$1~~');
+  md = md.replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, '`$1`');
+  md = md.replace(/<a[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, '[$2]($1)');
+  md = md.replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, '- $1\n');
+  md = md.replace(/<\/?[uo]l[^>]*>/gi, '\n');
+  md = md.replace(/<[^>]+>/g, '');
+  return md;
+}
+
+// 格式化 AI 回答内容（对齐 web 端 agriculture 完整版 formatContent）
+function formatContent(content) {
+  if (!content) return '';
+
+  let formatted = content
+    .replace(/---###/g, '\n')
+    .replace(/###/g, '\n')
+    .replace(/\s?-{2,}\s?(\n|$)/g, '$1');
+
+  const refHeaderRegex = /([\n]|^)\s*(?:##|###|\*\*|Part\s*\d*[:：]?)?\s*(参考文献|References?|参考资料)(?:[:：]|\s)*/i;
+  const parts = formatted.split(refHeaderRegex);
+
+  if (parts.length < 4) {
+    return formatted.replace(/([。！？：])\s*\n(?!\n)/g, '$1\n\n');
+  }
+
+  let bodyText = parts[0];
+  const refTitle = parts[2];
+  const refBody = parts[3];
+
+  const oldToNewMap = {};
+  const refItems = [];
+  const footerNotes = [];
+  let currentIndex = 1;
+
+  const rawItems = refBody
+    .split(/(?=\[\d+\]|\d+\.\s)/)
+    .map(item => item.trim())
+    .filter(item => item.length > 5);
+
+  rawItems.forEach((item) => {
+    const idMatch = item.match(/^\[?(\d+)\]?\.?\s*/);
+    if (idMatch) {
+      const oldId = idMatch[1];
+      let cleanContent = item.replace(/^\[?\d+\]?\.?[\s:：]*/, '').trim();
+
+      const isFakeRef =
+        /^(?:---|——|\*\*)\s*(注|注意|Note|Disclaimer)/i.test(cleanContent) ||
+        cleanContent.includes('以上文献') ||
+        cleanContent.includes('通过学术数据库');
+
+      if (isFakeRef) {
+        cleanContent = cleanContent.replace(/^(?:---|——)\s*/, '');
+        footerNotes.push(cleanContent);
+      } else {
+        oldToNewMap[oldId] = currentIndex;
+        refItems.push(cleanContent);
+        currentIndex++;
+      }
+    }
+  });
+
+  bodyText = bodyText.replace(/\[(\d+)\]/g, (wholeMatch, oldId) => {
+    if (oldToNewMap[oldId]) return `[${oldToNewMap[oldId]}]`;
+    return wholeMatch;
+  });
+
+  const refListMd = refItems.map((item, idx) => `- **[${idx + 1}]** ${item}`).join('\n');
+  let notesMd = '';
+  if (footerNotes.length > 0) {
+    notesMd = footerNotes.map(note => `*${note}*`).join('\n');
+  }
+
+  let result = `${bodyText}\n\n## ${refTitle}\n\n${refListMd}`;
+  if (notesMd) result += `\n\n${notesMd}`;
+
+  return result
+    .replace(/([。！？：])\s*\n(?!\n)/g, '$1\n\n')
+    .replace(/(\])\s*\n(?!\n)/g, '$1\n\n');
+}
+
 Page({
   data: {
     inputValue: '',
     menuVisible: false,
     scrollToId: '',
-    currentSessionId: '', // 当前会话的唯一标识
-    historyList: [],      // 真实的本地历史列表
-    messageList: [],      // 当前显示的聊天气泡
-    isRecording: false,   // 是否正在录音中
-    wantCancel: false,    // 上滑是否触发取消
-    cursorPos: 0          // 光标位置，用于超行时自动滚动到底部
+    currentSessionId: '',
+    historyList: [],
+    messageList: [],
+    isRecording: false,
+    wantCancel: false,
+    cursorPos: 0,
+    isStreaming: false
   },
 
   onLoad() {
-    // 页面加载时，去手机内存里读取之前保存的历史记录清单
     const savedHistory = wx.getStorageSync('smartcane_history_list') || [];
     this.setData({ historyList: savedHistory });
 
-    // 初始化语音识别管理器回调
     manager.onStop = (res) => {
       this.setData({ isRecording: false, wantCancel: false });
       if (this._voiceCancelled) {
@@ -32,7 +149,6 @@ Page({
       }
     };
 
-    // 实时识别回调：录音过程中持续触发，逐字更新输入框
     manager.onRecognize = (res) => {
       const result = res.result || '';
       if (result) {
@@ -46,20 +162,23 @@ Page({
       wx.showToast({ title: '识别失败，请重试', icon: 'none' });
     };
 
-    // 默认开启一个新对话
     this.startNewChat();
   },
-  // ⚠️ 新增：每次显示这个页面时，通知底部 TabBar 点亮 "AI问答" 图标
+
   onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({
-        value: 'qa' // 注意：这个值必须和 custom-tab-bar/index.js 里的对应 value 保持一致
-      });
+      this.getTabBar().setData({ value: 'qa' });
       this.getTabBar().refreshAdminStatus();
     }
   },
 
-  // --- 菜单与记录切换逻辑 ---
+  onUnload() {
+    if (this._requestTask) {
+      this._requestTask.abort();
+      this._requestTask = null;
+    }
+  },
+
   showMenu() {
     this.setData({ menuVisible: true });
   },
@@ -71,7 +190,7 @@ Page({
   startNewChat() {
     this.setData({
       menuVisible: false,
-      currentSessionId: 'session_' + Date.now(), // 生成一个全新的会话 ID
+      currentSessionId: 'session_' + Date.now(),
       messageList: [{
         id: 'init_' + Date.now(),
         role: 'ai',
@@ -82,9 +201,7 @@ Page({
 
   switchHistory(e) {
     const { id } = e.currentTarget.dataset;
-    // 从本地缓存中捞出这通对话的所有气泡
     const savedMessages = wx.getStorageSync(id) || [];
-
     this.setData({
       menuVisible: false,
       currentSessionId: id,
@@ -94,20 +211,13 @@ Page({
     wx.showToast({ title: '记录已加载', icon: 'success' });
   },
 
-  // --- 新增：核心存档函数 ---
   saveCurrentSession(firstUserQuestion) {
     const { currentSessionId, messageList, historyList } = this.data;
-
-    // 1. 保存当前对话的所有气泡到手机内存
     wx.setStorageSync(currentSessionId, messageList);
-
-    // 2. 如果这是一个全新的对话（侧边栏还没有），就生成标题并保存
     const exists = historyList.some(item => item.id === currentSessionId);
     if (!exists && firstUserQuestion) {
-      // 截取用户的第一句话作为历史记录的标题（最多12个字）
       const title = firstUserQuestion.length > 12 ? firstUserQuestion.substring(0, 12) + '...' : firstUserQuestion;
       const newList = [{ id: currentSessionId, title }, ...historyList];
-
       this.setData({ historyList: newList });
       wx.setStorageSync('smartcane_history_list', newList);
     }
@@ -120,10 +230,9 @@ Page({
       return msg;
     });
     this.setData({ messageList: updatedList });
-    this.saveCurrentSession(); // 状态改变也存一下
+    this.saveCurrentSession();
   },
 
-  // --- 语音交互 ---
   onVoiceStart(e) {
     this.setData({ isRecording: true, wantCancel: false });
     this._voiceCancelled = false;
@@ -134,8 +243,8 @@ Page({
   onVoiceMove(e) {
     if (!this.data.isRecording) return;
     const moveY = e.touches[0].clientY;
-    const deltaY = this._startTouchY - moveY; // 正值表示上滑
-    const wantCancel = deltaY > 80; // 上滑超过80px视为取消
+    const deltaY = this._startTouchY - moveY;
+    const wantCancel = deltaY > 80;
     if (wantCancel !== this.data.wantCancel) {
       this.setData({ wantCancel });
     }
@@ -155,6 +264,14 @@ Page({
   onSend() {
     const currentText = this.data.inputValue.trim();
     if (!currentText) return;
+    if (!wx.getStorageSync('access_token')) {
+      wx.showToast({ title: '请先登录', icon: 'none' });
+      return;
+    }
+    if (this.data.isStreaming) {
+      wx.showToast({ title: 'AI 正在回复中', icon: 'none' });
+      return;
+    }
 
     this.data.inputValue = '';
 
@@ -164,96 +281,188 @@ Page({
       text: currentText
     };
 
+    const aiMsgId = Date.now() + Math.floor(Math.random() * 1000) + 1;
+    const newAiMsg = {
+      id: aiMsgId,
+      role: 'ai',
+      think: '',
+      isThinkExpanded: false,
+      text: '思考中...'
+    };
+
+    const newList = [...this.data.messageList, newUserMsg, newAiMsg];
+    const aiIdx = newList.length - 1;
+
     this.setData({
-      messageList: [...this.data.messageList, newUserMsg],
+      messageList: newList,
       inputValue: '',
-      scrollToId: `msg-${newUserMsg.id}`
+      scrollToId: `msg-${aiMsgId}`,
+      isStreaming: true
     });
 
-    // 判断是不是刚开口说话，触发保存记录和标题
-    const isFirstQuestion = this.data.messageList.length === 2;
+    const isFirstQuestion = newList.filter(m => m.role === 'user').length === 1;
     this.saveCurrentSession(isFirstQuestion ? currentText : null);
 
-    wx.showLoading({ title: '思考中...' });
-
-    // 构建对话上下文：取最近5条消息，与Web端保持一致
-    const chatData = this.data.messageList.slice(-5).map(msg => ({
+    // 构建对话上下文
+    const chatData = newList.slice(-5).map(msg => ({
       role: msg.role === 'user' ? 'user' : 'assistant',
       content: msg.text
     }));
 
-    // 发起大模型请求
     const token = wx.getStorageSync('access_token');
     const header = { 'content-type': 'application/json' };
     if (token) header.Authorization = `Bearer ${token}`;
 
-    wx.request({
+    // 流式状态（闭包变量）
+    let lineBuffer = '';
+    let thinkContent = '';
+    let mainContent = '';
+    let isInThink = false;
+    let hasReceivedData = false;
+    let updateTimer = null;
+
+    const self = this;
+
+    // 节流更新 UI（80ms 一次）
+    function scheduleUpdate() {
+      if (updateTimer) return;
+      updateTimer = setTimeout(() => {
+        updateTimer = null;
+        self.setData({
+          [`messageList[${aiIdx}].text`]: formatContent(htmlToMarkdown(mainContent)),
+          [`messageList[${aiIdx}].think`]: htmlToMarkdown(thinkContent).replace(/###/g, '\n\n'),
+          [`messageList[${aiIdx}].isThinkExpanded`]: isInThink && thinkContent.length > 0,
+          scrollToId: `msg-${aiMsgId}`
+        });
+      }, 80);
+    }
+
+    // 处理 <think/> 标签的状态机
+    function processTags(data) {
+      let remaining = data;
+      while (remaining.length > 0) {
+        if (!isInThink) {
+          const thinkStart = remaining.indexOf('<think');
+          if (thinkStart !== -1) {
+            mainContent += remaining.substring(0, thinkStart);
+            const afterTag = remaining.substring(thinkStart + 6);
+            const gtIdx = afterTag.indexOf('>');
+            if (gtIdx !== -1) {
+              isInThink = true;
+              remaining = afterTag.substring(gtIdx + 1);
+            } else {
+              remaining = '';
+            }
+          } else {
+            mainContent += remaining;
+            remaining = '';
+          }
+        } else {
+          const thinkEnd = remaining.indexOf('</think');
+          if (thinkEnd !== -1) {
+            thinkContent += remaining.substring(0, thinkEnd);
+            const afterTag = remaining.substring(thinkEnd + 7);
+            const gtIdx = afterTag.indexOf('>');
+            if (gtIdx !== -1) {
+              isInThink = false;
+              remaining = afterTag.substring(gtIdx + 1);
+            } else {
+              remaining = '';
+            }
+          } else {
+            thinkContent += remaining;
+            remaining = '';
+          }
+        }
+      }
+    }
+
+    // 处理 SSE 数据行
+    function processLines(text) {
+      lineBuffer += text;
+      const lines = lineBuffer.split('\n');
+      lineBuffer = lines.pop();
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed.startsWith('data:')) continue;
+        const data = trimmed.substring(5);
+        if (data === 'DONE' || data === '[DONE]') continue;
+        console.warn('[SSE data]', data);
+        if (!hasReceivedData) {
+          hasReceivedData = true;
+          mainContent = '';
+          self.setData({ [`messageList[${aiIdx}].text`]: '' });
+        }
+
+        if (data === '') {
+          if (isInThink) thinkContent += '\n\n';
+          else mainContent += '\n\n';
+        } else {
+          processTags(data);
+        }
+        scheduleUpdate();
+      }
+    }
+
+    // 最终清理并保存
+    function finalize() {
+      clearTimeout(updateTimer);
+      updateTimer = null;
+
+      mainContent = formatContent(htmlToMarkdown(mainContent)).trim();
+      thinkContent = htmlToMarkdown(thinkContent).replace(/###/g, '\n\n').trim();
+
+      self.setData({
+        [`messageList[${aiIdx}].text`]: mainContent || '没有生成有效文字。',
+        [`messageList[${aiIdx}].think`]: thinkContent,
+        [`messageList[${aiIdx}].isThinkExpanded`]: false,
+        scrollToId: `msg-${aiMsgId}`,
+        isStreaming: false
+      });
+
+      self._requestTask = null;
+      self.saveCurrentSession();
+    }
+
+    this._requestTask = wx.request({
       url: 'https://sugarcane.gxu.edu.cn/dev-api/agriculture/chat',
       method: 'POST',
       data: JSON.stringify(chatData),
       header,
-      success: (res) => {
-        wx.hideLoading();
-        let finalAnswer = '';
-
-        if (typeof res.data === 'string' && res.data.includes('data:')) {
-          // SSE 格式：逐行提取 data: 后的纯文本（与 Web 端一致）
-          const lines = res.data.split('\n');
-          for (let i = 0; i < lines.length; i++) {
-            const line = lines[i].trim();
-            if (line.startsWith('data:')) {
-              const data = line.substring(5);
-              if (data === 'DONE' || data === '[DONE]') continue;
-              finalAnswer += data;
+      enableChunked: true,
+      success(res) {
+        if (!hasReceivedData) {
+          // 没有收到 SSE 数据，检查是否为 JSON 错误响应
+          if (res.data && typeof res.data === 'object') {
+            if (res.data.code === 401) {
+              clearTimeout(updateTimer);
+              self.setData({
+                [`messageList[${aiIdx}].text`]: '',
+                isStreaming: false
+              });
+              wx.showToast({ title: '请先登录', icon: 'none' });
+              self._requestTask = null;
+              return;
             }
           }
-        } else if (typeof res.data === 'object' && res.data !== null) {
-          // JSON 错误响应（如未登录 401）
-          if (res.data.code === 401) {
-            wx.showToast({ title: '请先登录', icon: 'none' });
-            return;
-          }
-          finalAnswer = res.data.msg || '服务异常，请稍后重试';
-        } else {
-          finalAnswer = String(res.data || '返回格式异常');
         }
-
-        finalAnswer = finalAnswer.replace(/\[?DONE\]?/g, '').trim();
-
-        let thinkText = "";
-        let mainText = finalAnswer;
-        const thinkRegex = /<think[^>]*>([\s\S]*?)<\/think\s*>/;
-        const thinkMatch = finalAnswer.match(thinkRegex);
-        if (thinkMatch) {
-          thinkText = thinkMatch[1].trim();
-          mainText = finalAnswer.replace(thinkRegex, '').trim();
-        }
-
-        // 清理残留标签和格式伪影
-        mainText = mainText.replace(/<[^>]+>/g, '').replace(/###/g, '\n').trim();
-        thinkText = thinkText.replace(/<[^>]+>/g, '').replace(/###/g, '\n').trim();
-
-        const newAiMsg = {
-          id: Date.now() + Math.floor(Math.random() * 1000),
-          role: 'ai',
-          think: thinkText,
-          isThinkExpanded: false,
-          text: mainText || '没有生成有效文字。'
-        };
-
-        this.setData({
-          messageList: [...this.data.messageList, newAiMsg],
-          scrollToId: `msg-${newAiMsg.id}`
-        });
-
-        // AI 回答完毕后，将最新的聊天记录存入手机
-        this.saveCurrentSession();
+        finalize();
       },
-      fail: (err) => {
-        wx.hideLoading();
-        wx.showToast({ title: '网络开小差了', icon: 'none' });
+      fail() {
+        clearTimeout(updateTimer);
+        updateTimer = null;
+        self.setData({
+          [`messageList[${aiIdx}].text`]: '网络开小差了',
+          isStreaming: false
+        });
+        self._requestTask = null;
       }
+    });
 
+    this._requestTask.onChunkReceived((res) => {
+      const text = ab2str(res.data);
+      processLines(text);
     });
   }
 })

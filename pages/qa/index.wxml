@@ -8,16 +8,16 @@
       <view class="menu-header">
         <t-button theme="primary" icon="add" block bind:tap="startNewChat" class="new-chat-btn">新对话</t-button>
       </view>
-      
+
       <scroll-view scroll-y class="history-scroll">
         <t-cell-group title="近期历史记录">
-          <t-cell 
-            wx:for="{{historyList}}" 
-            wx:key="id" 
-            title="{{item.title}}" 
-            hover 
-            arrow 
-            data-id="{{item.id}}" 
+          <t-cell
+            wx:for="{{historyList}}"
+            wx:key="id"
+            title="{{item.title}}"
+            hover
+            arrow
+            data-id="{{item.id}}"
             data-title="{{item.title}}"
             bind:tap="switchHistory"
           />
@@ -27,26 +27,26 @@
   </t-popup>
 
   <scroll-view class="chat-list" scroll-y="true" scroll-into-view="{{scrollToId}}">
-    
+
     <view style="height: 40rpx; flex-shrink: 0; width: 100%;"></view>
-    
+
     <block wx:for="{{messageList}}" wx:key="id">
       <view id="msg-{{item.id}}" class="message-item {{item.role === 'user' ? 'message-user' : 'message-ai'}}">
         <t-avatar wx:if="{{item.role === 'ai'}}" class="avatar" image="https://sugarcane.gxu.edu.cn/sugarcane_ai/assets/%E5%86%9C%E5%AD%A6%E9%99%A2logo-2LazYfkq.jpg" size="small" />
         <view class="bubble {{item.role === 'user' ? 'bubble-user' : 'bubble-ai'}}">
-          
+
           <view wx:if="{{item.role === 'ai' && item.think}}" class="think-box">
             <view class="think-header" data-id="{{item.id}}" bind:tap="toggleThink">
               <text class="think-title">深度思考过程</text>
               <t-icon name="{{item.isThinkExpanded ? 'chevron-up' : 'chevron-down'}}" size="16" color="#999" />
             </view>
             <view wx:if="{{item.isThinkExpanded}}" class="think-content">
-              <text>{{item.think}}</text>
+              <t-chat-markdown content="{{item.think}}" />
             </view>
           </view>
 
-          <text class="main-text" user-select="true">{{item.text}}</text>
-          
+          <t-chat-markdown wx:if="{{item.text}}" content="{{item.text}}" />
+
         </view>
         <t-avatar wx:if="{{item.role === 'user'}}" class="avatar" icon="user" size="small" />
       </view>
