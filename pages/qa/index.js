@@ -37,7 +37,7 @@ function htmlToMarkdown(html) {
     '\n' + '#'.repeat(parseInt(level)) + ' ' + text.trim() + '\n');
   md = md.replace(/<p[^>]*>([\s\S]*?)<\/p>/gi, '$1\n\n');
   md = md.replace(/<br\s*\/?>/gi, '\n');
-  md = md.replace(/<(?:strong|b)[^>]*>([\s\S]*?)<\/(?:strong|b)>/gi, '**$1**');
+  md = md.replace(/<(?:strong|b)[^>]*>([\s\S]*?)<\/(?:strong|b)>/gi, '$1');
   md = md.replace(/<(?:em|i)[^>]*>([\s\S]*?)<\/(?:em|i)>/gi, '*$1*');
   md = md.replace(/<(?:del|s)[^>]*>([\s\S]*?)<\/(?:del|s)>/gi, '~~$1~~');
   md = md.replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, '`$1`');
@@ -55,7 +55,8 @@ function formatContent(content) {
   let formatted = content
     .replace(/---###/g, '\n')
     .replace(/###/g, '\n')
-    .replace(/\s?-{2,}\s?(\n|$)/g, '$1');
+    .replace(/\s?-{2,}\s?(\n|$)/g, '$1')
+    .replace(/\*\*/g, '');
 
   const refHeaderRegex = /([\n]|^)\s*(?:##|###|\*\*|Part\s*\d*[:：]?)?\s*(参考文献|References?|参考资料)(?:[:：]|\s)*/i;
   const parts = formatted.split(refHeaderRegex);
@@ -105,7 +106,7 @@ function formatContent(content) {
     return wholeMatch;
   });
 
-  const refListMd = refItems.map((item, idx) => `- **[${idx + 1}]** ${item}`).join('\n');
+  const refListMd = refItems.map((item, idx) => `- [${idx + 1}] ${item}`).join('\n');
   let notesMd = '';
   if (footerNotes.length > 0) {
     notesMd = footerNotes.map(note => `*${note}*`).join('\n');
@@ -388,7 +389,7 @@ Page({
         if (!trimmed.startsWith('data:')) continue;
         const data = trimmed.substring(5);
         if (data === 'DONE' || data === '[DONE]') continue;
-        console.warn('[SSE data]', data);
+        // console.warn('[SSE data]', data);
         if (!hasReceivedData) {
           hasReceivedData = true;
           mainContent = '';
