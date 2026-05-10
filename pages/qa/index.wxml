@@ -45,7 +45,7 @@
             </view>
           </view>
 
-          <t-chat-markdown wx:if="{{item.text}}" content="{{item.text}}" />
+          <rich-text wx:if="{{item.text}}" nodes="{{item.text}}"></rich-text>
 
         </view>
         <t-avatar wx:if="{{item.role === 'user'}}" class="avatar" icon="user" size="small" />

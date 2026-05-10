@@ -37,7 +37,7 @@ function htmlToMarkdown(html) {
     '\n' + '#'.repeat(parseInt(level)) + ' ' + text.trim() + '\n');
   md = md.replace(/<p[^>]*>([\s\S]*?)<\/p>/gi, '$1\n\n');
   md = md.replace(/<br\s*\/?>/gi, '\n');
-  md = md.replace(/<(?:strong|b)[^>]*>([\s\S]*?)<\/(?:strong|b)>/gi, '$1');
+  md = md.replace(/<(?:strong|b)[^>]*>([\s\S]*?)<\/(?:strong|b)>/gi, '**$1**');
   md = md.replace(/<(?:em|i)[^>]*>([\s\S]*?)<\/(?:em|i)>/gi, '*$1*');
   md = md.replace(/<(?:del|s)[^>]*>([\s\S]*?)<\/(?:del|s)>/gi, '~~$1~~');
   md = md.replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, '`$1`');
@@ -55,14 +55,13 @@ function formatContent(content) {
   let formatted = content
     .replace(/---###/g, '\n')
     .replace(/###/g, '\n')
-    .replace(/\s?-{2,}\s?(\n|$)/g, '$1')
-    .replace(/\*\*/g, '');
+    .replace(/\s?-{2,}\s?(\n|$)/g, '$1');
 
   const refHeaderRegex = /([\n]|^)\s*(?:##|###|\*\*|Part\s*\d*[:：]?)?\s*(参考文献|References?|参考资料)(?:[:：]|\s)*/i;
   const parts = formatted.split(refHeaderRegex);
 
   if (parts.length < 4) {
-    return formatted.replace(/([。！？：])\s*\n(?!\n)/g, '$1\n\n');
+    return formatted;
   }
 
   let bodyText = parts[0];
@@ -106,7 +105,7 @@ function formatContent(content) {
     return wholeMatch;
   });
 
-  const refListMd = refItems.map((item, idx) => `- [${idx + 1}] ${item}`).join('\n');
+  const refListMd = refItems.map((item, idx) => `- **[${idx + 1}]** ${item}`).join('\n');
   let notesMd = '';
   if (footerNotes.length > 0) {
     notesMd = footerNotes.map(note => `*${note}*`).join('\n');
@@ -115,9 +114,21 @@ function formatContent(content) {
   let result = `${bodyText}\n\n## ${refTitle}\n\n${refListMd}`;
   if (notesMd) result += `\n\n${notesMd}`;
 
-  return result
-    .replace(/([。！？：])\s*\n(?!\n)/g, '$1\n\n')
-    .replace(/(\])\s*\n(?!\n)/g, '$1\n\n');
+  return result;
+}
+
+// Markdown → HTML（供 rich-text 组件渲染，原生支持 <strong> 加粗）
+function markdownToHtml(md) {
+  if (!md) return '';
+  let html = md;
+  html = html.replace(/\*\*([^*]+?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/(?<!\*)\*([^*]+?)\*(?!\*)/g, '<em>$1</em>');
+  html = html.replace(/~~([^~]+?)~~/g, '<del>$1</del>');
+  html = html.replace(/^#{1,6}\s+(.+)$/gm, '<strong>$1</strong>');
+  html = html.replace(/^- (.+)$/gm, '• $1');
+  html = html.replace(/`([^`]+)`/g, '<span style="background:#f3f3f3;padding:0 4px;border-radius:4px;font-size:0.85em">$1</span>');
+  html = html.replace(/\n/g, '<br>');
+  return html;
 }
 
 Page({
@@ -330,7 +341,7 @@ Page({
       updateTimer = setTimeout(() => {
         updateTimer = null;
         self.setData({
-          [`messageList[${aiIdx}].text`]: formatContent(htmlToMarkdown(mainContent)),
+          [`messageList[${aiIdx}].text`]: markdownToHtml(formatContent(htmlToMarkdown(mainContent))),
           [`messageList[${aiIdx}].think`]: htmlToMarkdown(thinkContent).replace(/###/g, '\n\n'),
           [`messageList[${aiIdx}].isThinkExpanded`]: isInThink && thinkContent.length > 0,
           scrollToId: `msg-${aiMsgId}`
@@ -388,7 +399,7 @@ Page({
         const trimmed = line.trim();
         if (!trimmed.startsWith('data:')) continue;
         const data = trimmed.substring(5);
-        if (data === 'DONE' || data === '[DONE]') continue;
+        if (data === 'DONE' || data === '[DONE]' || data === '') continue;
         // console.warn('[SSE data]', data);
         if (!hasReceivedData) {
           hasReceivedData = true;
@@ -396,12 +407,7 @@ Page({
           self.setData({ [`messageList[${aiIdx}].text`]: '' });
         }
 
-        if (data === '') {
-          if (isInThink) thinkContent += '\n\n';
-          else mainContent += '\n\n';
-        } else {
-          processTags(data);
-        }
+        processTags(data);
         scheduleUpdate();
       }
     }
@@ -411,7 +417,7 @@ Page({
       clearTimeout(updateTimer);
       updateTimer = null;
 
-      mainContent = formatContent(htmlToMarkdown(mainContent)).trim();
+      mainContent = markdownToHtml(formatContent(htmlToMarkdown(mainContent))).trim();
       thinkContent = htmlToMarkdown(thinkContent).replace(/###/g, '\n\n').trim();
 
       self.setData({
