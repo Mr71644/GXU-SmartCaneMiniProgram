@@ -1,7 +1,5 @@
 // ⚠️ 极其重要：后端地址配置
 const BASE_URL = 'https://subtropagri.gxu.edu.cn/dev-api';
-// const BASE_URL = 'http://172.31.221.53:8080';
-// const BASE_URL = 'http://10.62.19.53:8080';
 function request(url, method = 'GET', data = {}, options = {}) {
   return new Promise((resolve, reject) => {
     // 构造请求头
