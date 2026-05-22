@@ -433,7 +433,7 @@ Page({
     }
 
     this._requestTask = wx.request({
-      url: 'https://sugarcane.gxu.edu.cn/dev-api/agriculture/chat',
+      url: 'https://subtropagri.gxu.edu.cn/dev-api/agriculture/chat',
       method: 'POST',
       data: JSON.stringify(chatData),
       header,

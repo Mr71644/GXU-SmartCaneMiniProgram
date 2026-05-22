@@ -5,6 +5,18 @@
       {
         "value": "mock",
         "type": "folder"
+      },
+      {
+        "type": "dir",
+        "value": "docs"
+      },
+      {
+        "type": "file",
+        "value": "REDADME.md"
+      },
+      {
+        "type": "file",
+        "value": "CLAUDE.md"
       }
     ],
     "include": []

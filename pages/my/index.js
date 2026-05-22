@@ -204,6 +204,7 @@ Page({
       url: `https://mb3md9rkg2.re.qweatherapi.com/v7/weather/now?location=${location}&key=${apiKey}`,
       method: 'GET',
       success: (res) => {
+
         if (res.data && res.data.code === '200') {
           const now = res.data.now;
           // 根据和风天气的代码，动态切换咱们 TDesign 的图标
